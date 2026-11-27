@@ -2078,6 +2078,7 @@ YINI defines lists using square brackets `[ ]`, similar to JSON.
 A list contains zero or more comma-separated values. A root-level or section-level member canonically assigns it with `=`, as in `items = [1, 2]`. Section 4.3 defines the lenient `:` alternative and the same-logical-line requirement for the opening `[`.
 
 Whitespace (spaces, tabs, and newlines) is allowed within the brackets.
+A line break MAY appear before or after a comma. Starting a list with a comma or leaving an element empty between commas MUST produce an error in both modes.
 
 ```yini
 list1 = ["value1", "value2", "value3"]
@@ -2085,7 +2086,7 @@ list2 = [100, 200, 300]
 list3 = []  // An empty list.
 ```
 
-For convenience, a trailing comma (`,`) may optionally be included (only in lenient mode).
+In lenient mode, a comma after the last element is permitted and ignored. In strict mode, a trailing comma MUST produce an error.
 
 ```yini
 // A list with THREE items.
@@ -2194,15 +2195,12 @@ The following characters and character sequences are reserved by the YINI syntax
 | `/END` | Document terminator | Marks the end of a YINI document; case-insensitive, optional in lenient mode, and required in strict mode |
 | `%` | Binary prefix (deprecated) | Begins a binary number; use `0b` instead (see [Section 7.4](#74-number-formats)) |
 | `hex:` | Hexadecimal number prefix | Begins an explicit hexadecimal number literal; case-insensitive |
-| `@` | Directive prefix | Reserved for future syntax |
+| `@` | Directive prefix | Introduces the `@yini` marker ([§2.4](#24-yini-marker-yini)). The directive names listed below are reserved for future use. |
 
 #### 12.1.2. Reserved Keywords
-The following keywords are restricted and SHOULD NOT be used as bare identifiers (e.g., for keys, values, or section names) unless enclosed in quotes or backticks:
-- `/END` _(case-insensitive)_
-- `@ver`, `@version`
-- `@include`, `@anchor`, `@alias`
+`@ver`, `@version`, `@include`, `@anchor`, and `@alias` are reserved for future use. Using any of them as a directive is an error in both modes under [§12.1](#121-reserved-syntax). `/END` is the case-insensitive document terminator defined in [§3.5](#35-document-terminator).
 
-Use of these keywords outside their defined roles may result in a parse error.
+To use one of these spellings as a key or section name, enclose it in backticks ([§3.4](#34-identifiers)). Single or double quotes make it a string value.
 
 ### 12.2. Well-Formedness Requirements
 A YINI file is considered **well-formed** if it adheres to the core syntactic and structural rules defined in this specification.
@@ -2527,9 +2525,8 @@ The syntax for a list is:
   ```yini
   items = ["a", "b", "c"]
   ```
-  * A bracketed list line MUST NOT begin with a comma.
-  * In lenient mode, a trailing comma in `[ ]` is ignored.
-  * In strict mode, a trailing comma in `[ ]` MUST result in an error.
+
+See [§10.1](#101-bracketed-lists-) for comma placement, missing elements, and trailing commas.
 
 The opening `[` must follow the assignment separator on the same logical line (Section 4.3). Otherwise the member has no value, as in this invalid example:
   ```yini
@@ -3033,6 +3030,8 @@ Notes:
 
 #### v1.0.0-RC.7x/RC.8-WIP
 
+- **Changed:** A comma in a bracketed list may now begin a line in either mode. Empty elements are errors, and only lenient mode permits a comma after the last element. See [§10.1](#101-bracketed-lists-).
+- **Clarified:** [§12.1](#121-reserved-syntax) distinguishes the `@yini` marker and `/END` terminator from directive names reserved for future use.
 - **Changed:** In Escaped Strings, `\o` consumes the entire following ASCII digit run and `\0` rejects a following ASCII digit. See §6.2.1.
 - **Added:** Lenient root-level and section-level assignments accept `:` as an alternative to canonical `=`. Strict section members require `=`. See Section 4.3.
 - **Clarified:** The `hex:` number prefix applies in value positions. In a permitted member position, `hex:10` assigns decimal `10` to the key `hex`.

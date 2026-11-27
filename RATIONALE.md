@@ -686,7 +686,9 @@ The canonical `:` follows familiar map syntax and marks entries within an object
 <a id="d31-why-colon-based-lists-were-removed"></a>
 <a id="rejected-colon-lists"></a>
 
-Brackets show exactly where a list begins and ends, including when it spans lines or contains nested values. 
+Brackets show exactly where a list begins and ends, including when it spans lines or contains nested values. A comma between two elements still separates the same values when it starts the next line.
+
+An earlier drafts, when empty/missing values was threated as `null` in leanient mode, showed `[1, 2, ]` producing `[1, 2, null]` in lenient mode. Under that convention, the rule against starting a list line with a comma could help readers avoid mistaking a separator for an extra `null` element.
 
 Earlier drafts experimented with a colon-based list shorthand. Although it saved some punctuation, it added no expressive capability beyond bracketed lists and introduced another grammar path, more edge cases, and a second mental model for the same data.
 

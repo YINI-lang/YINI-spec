@@ -307,8 +307,7 @@ elements
 
 // Tokens allowed where a construct permits continuation onto another line.
 // Host validation must check that comment and disabled-line markers are the
-// first non-space/tab content on their source line. A comma starting a list
-// line must still be rejected under specification section 13.6.
+// first non-space/tab content on their source line.
 // These tokens stay visible so their positions can be checked.
 multiline_trivia
   : NL
