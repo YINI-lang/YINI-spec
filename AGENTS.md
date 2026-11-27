@@ -26,7 +26,11 @@ before making changes.
 - Keep the newest three version groups in §16.4, newest first. Count an
   upcoming/WIP group as one of the three.
 - When adding a version group would exceed this limit, move the oldest
-  group in full to `Docs/SPEC-HISTORY.md`. Keep archived groups newest first.
+  group in full to `Docs/SPEC-HISTORY.md`. Keep archived groups newest first.  
+
+  In the archive only:
+  * Use a level 2 heading (`##`) for each version group.
+  * Separate adjacent version groups with a `---` line, with one blank line before and after it.
 - When archiving, preserve the entries' wording, historical meaning,
   version labels, and recorded dates. Adjust heading levels and relative
   links as needed for their new location.
