@@ -32,9 +32,9 @@ YINI grew from a concrete question: Could a configuration format be more structu
 
 YINI is therefore intended to be simple, but not simplistic: explicit where structure matters, readable at a glance, and defined clearly enough to support robust implementations.
 
-See [A.1. Why was YINI created?](./RATIONALE.md) for background.
+The [YINI Rationale](./RATIONALE.md) accompanies this specification and explains the design decisions behind YINI’s rules.
 
-While inspired by well-known formats such as INI, JSON, Python, Markdown, and YAML, YINI defines its own approach through explicit structure, clear typing rules, and predictable interpretation.  
+While inspired by well-known formats such as INI, JSON, C-like languages, Python, Markdown, and YAML among others. YINI defines its own approach through explicit structure, clear typing rules, and predictable interpretation.  
 A central part of this approach is its handling of nested sections, which makes hierarchy visible without requiring indentation to define structure.
 
 This specification defines YINI with the goal of serving both human authors and implementers by describing the format in a clear, precise, and consistent way.
@@ -3013,11 +3013,11 @@ This specification is created and maintained by Marko K. Seppänen.
 #### Creator
 First authored in **2024 in Gothenburg, Sweden,** by **Marko K. Seppänen** (Sweden via Finland).
 
-Mr. Seppänen has been programming since the **mid-1980s**, starting with platforms and languages such as **BASIC and various BASIC dialects, C, Java, and Assembler**, and later programming across both mainstream and more niche languages — from **C#** to **Haskell** and **Erlang**.  
+Mr. Seppänen has been programming since the **mid-1980s**, starting with **BASIC (and various BASIC dialects), C, and Assembler**, before later working with **Java** as well as both mainstream and functional languages — from **C#** to **Haskell** and **Erlang**.
 
-He studied **Computer Science & Technology** and **Master's in Software Development** with a focus on **Programming Languages**, at **Chalmers University of Technology** (Gothenburg, Sweden).  
+He studied **Computer Science & Technology** and pursued a **Master's in Software Development** with a focus on **Programming Languages at Chalmers University of Technology** (Gothenburg, Sweden).
 
-Professionally, he has **decades of experience in software development and engineering**, particularly in **TypeScript, JavaScript, Python, PHP,** and **full-stack web development**, as well as **tooling and both user- and developer-focused systems**.
+Professionally, he has **decades of experience in software development and engineering**, particularly in **TypeScript, JavaScript, Python, and PHP**, focusing on **full-stack web development, tooling, and both user- and developer-focused systems**.
 
 ### 16.4. Spec Changes
 Recent changes and updates **to this YINI specification**.
@@ -3030,6 +3030,7 @@ Notes:
 
 #### v1.0.0-RC.7x/RC.8-WIP
 
+- **Documentation:** The Preface introduces the companion YINI Rationale.
 - **Changed:** A comma in a bracketed list may now begin a line in either mode. Empty elements are errors, and only lenient mode permits a comma after the last element. See [§10.1](#101-bracketed-lists-).
 - **Clarified:** [§12.1](#121-reserved-syntax) distinguishes the `@yini` marker and `/END` terminator from directive names reserved for future use.
 - **Changed:** In Escaped Strings, `\o` consumes the entire following ASCII digit run and `\0` rejects a following ASCII digit. See §6.2.1.

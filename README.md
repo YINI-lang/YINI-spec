@@ -22,6 +22,7 @@
 ## Specification and Repository Guide
 
 - [YINI Specification](./YINI-Specification.md) — syntax, data model, and validation rules.
+- The [YINI Rationale](./RATIONALE.md) accompanies the specification and explains the design decisions behind YINI’s rules.
 - [ANTLR4 Grammar](./Grammar-ANTLR4/) — lexer and parser grammars for implementers.
 - [Example configuration](./config-example.yini) — a commented application configuration to copy and adapt.
 - [YINI Examples](./Examples/README.md) — lenient and strict examples, with selected expected JSON outputs.
