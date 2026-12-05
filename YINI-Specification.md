@@ -218,7 +218,7 @@ YINI is designed to support deterministic (predictable and consistent) parsing b
 
 YINI was created as a configuration format for cases where human readability, explicit structure, and predictable interpretation are more important than compactness or maximum syntactic flexibility.
 
-Its design aligns with several established software-design principles, including **KISS** (_"Keep It Simple, Stupid"_), the **principle of least surprise** / **least astonishment** (POLA), **explicit is better than implicit**, and the contract-oriented idea behind the **Liskov Substitution Principle (LSP)**. These principles are reflected in YINI's visible section structure, quoted strings, and deterministic parsing rules.
+Its design aligns with several established software-design principles, including **KISS** (_"Keep It Simple, Stupid"_), the **principle of least surprise** / **least astonishment** (POLA), and **explicit is better than implicit**. These principles are reflected in YINI's visible section structure, quoted strings, and deterministic parsing rules.
 
 YINI also makes deliberate trade-offs. It does not try to infer structure from indentation, minimize every character of syntax, or behave like a general expression language. Instead, it favors explicit structure and stable interpretation rules, because configuration files are often read, reviewed, edited, and validated over time.
 
@@ -433,9 +433,7 @@ YINI files consist of a series of **sections, members** (key-value pairs), and o
 
 #### Whitespace
 
-Whitespace (spaces and newlines) is used to separate elements in the file. Tabs do not contribute to the logical structure. In section headers, whitespace between the marker and the section name is optional in repeated/basic form, but required in numeric shorthand form (to make it clear where the marker ends and where the name starts). Outside strings and backticked identifiers, spaces and tabs are generally insignificant except where this specification explicitly requires or forbids whitespace, such as in numeric shorthand section headers or between tokens. Tabs and multiple spaces MAY be used for visual alignment and readability where whitespace is otherwise insignificant.
-
-For definitions of whitespace and control characters, see Section 3.2, "Whitespace and Indentation".
+Only ASCII spaces and tabs serve as horizontal whitespace. Line endings delimit logical lines. See [§3.2, Whitespace and Indentation](#32-whitespace-and-indentation) for the rules on whitespace, indentation, and control characters.
 
 #### Sections
 
@@ -3030,7 +3028,7 @@ Notes:
 
 #### v1.0.0-RC.7x/RC.8-WIP
 
-- **Documentation:** The Preface introduces the companion YINI Rationale.
+- **Clarified:** [§3.1](#31-general-syntax-rules) distinguishes horizontal whitespace from line endings and refers to [§3.2](#32-whitespace-and-indentation) for the detailed rules.
 - **Changed:** A comma in a bracketed list may now begin a line in either mode. Empty elements are errors, and only lenient mode permits a comma after the last element. See [§10.1](#101-bracketed-lists-).
 - **Clarified:** [§12.1](#121-reserved-syntax) distinguishes the `@yini` marker and `/END` terminator from directive names reserved for future use.
 - **Changed:** In Escaped Strings, `\o` consumes the entire following ASCII digit run and `\0` rejects a following ASCII digit. See §6.2.1.

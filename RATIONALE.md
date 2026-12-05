@@ -110,7 +110,7 @@ YINI also follows the **principle of least surprise** / **least astonishment** (
 
 The principle **explicit is better than implicit** is reflected throughout the format. YINI favors visible section structure, explicit string delimiters (start/end characters), explicit list and object delimiters, and explicit strict-mode document completion using `/END`.
 
-YINI uses an **explicit mode contract**. A mode declaration states how the document expects to be parsed. The parser checks that expectation against its active mode and reports an error or warning according to the direction of the mismatch, without changing modes.
+YINI uses an **explicit mode contract**. A mode declaration states how the document expects to be parsed. The parser checks that expectation against its active mode and reports an error or warning according to the direction of the mismatch, without changing modes. See [§2.4.1 of the specification](./YINI-Specification.md#241-optional-mode-declaration).
 
 At the same time, YINI does not try to follow every possible principle to its extreme. It does not aim for maximum compactness, maximum flexibility, or a large expression system. In several cases, YINI deliberately chooses a slightly more explicit or restricted rule because configuration files are often read, reviewed, edited, and validated over time.
 
