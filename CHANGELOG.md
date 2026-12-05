@@ -9,7 +9,6 @@ More details of feedback, see section D.2, _“Acknowledgments & Special Thanks�
 ## --Upcoming-- - 1.0.0-RC.7x/RC.8-WIP - 2026 FUTURE
 
 - **Changed:** Both modes now allow a line break before a comma in a bracketed list. Empty elements still produce an error, and a trailing comma is valid only in lenient mode.
-- **Clarified:** §12.1 distinguishes the active `@yini` marker and `/END` terminator from directive names reserved for future use. Backticks allow these spellings in keys and section names. Single and double quotes delimit string values.
 - **Updated:** Some cleanup and reduced repetition in the specification and linked large examples, preserving all rules and section numbering. And kept the three most recent specification change groups in §16.4 and moved revisions/sub-sections into [Specification change history](./Docs/SPEC-HISTORY.md). Resulting in about 20% shorter spec based on line count.
 - **Changed:** Octal escapes validate the whole ASCII digit run after `\o`, and `\0` followed by an ASCII digit is an error. Write `E"\o12"` for LF or `E"\x0012"` for NUL (U+0000, the control character with numeric value zero) followed by `12`. The Escaped String `e"\0"` produces a string containing one NUL character.
 - **Added:** The specification accepts `:` for root-level and section-level assignments in lenient mode. Canonical spelling uses `=` for assignments and `:` inside inline objects, and strict mode enforces those spellings. Updated the rationale, examples, and grammar samples. Parser and executable ANTLR grammar support are deferred.
@@ -22,6 +21,8 @@ More details of feedback, see section D.2, _“Acknowledgments & Special Thanks�
 - **Changed:** Block Strings allow trailing ASCII spaces and tabs after the opening and closing quotes in both modes. These characters are ignored on delimiter lines.
 - **Added:** Case-insensitive `None` as a null alias. Lowercase `null` remains the canonical spelling.
 - **Clarified:** Empty sections contain neither members nor subsections. They are valid in both modes with a recommended warning.
+- **Clarified:** §12.1 distinguishes the active `@yini` marker and `/END` terminator from directive names reserved for future use. Backticks allow these spellings in keys and section names. Single and double quotes delimit string values.
+- **Clarified:** Spec: Cleared rule homes with linked summaries and cross-references identify the governing rules for missing values, trailing commas, member separators, and the document terminator.
 
 ## 1.0.0-RC.7 - 2026 Nov
 

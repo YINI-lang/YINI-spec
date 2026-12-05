@@ -1316,7 +1316,7 @@ In both modes, the parser MUST ignore any ASCII spaces (`U+0020`) and tabs (`U+0
 - `+` joins the Block String to the next operand under the concatenation rules in [§6.6](#66-string-concatenation).
 - `,` may follow a Block String wherever a list or inline object permits a comma. A comma after the last item is valid only in lenient mode.
 
-Any other character in that position is an error. For example, `""" /* note */` is invalid. After a valid `+` or `,`, the usual comment rules apply, including `/* ... */` comments that span lines. Inside the block, comment markers are literal text. On content lines, trailing spaces and tabs are part of the value after the indentation rules below are applied.
+Any other character in that position is an error. This includes a closing bracket (`]`) or brace (`}`) as the first character after the closing quotes and any spaces or tabs on the same line. For example, `""" /* note */` is invalid. After a valid `+` or `,`, the usual comment rules apply, including `/* ... */` comments that span lines. Inside the block, comment markers are literal text. On content lines, trailing spaces and tabs are part of the value after the indentation rules below are applied.
 
 **Valid in both modes.** Both values are `Hello`.
 
@@ -1344,6 +1344,23 @@ items = [
           is on the following line. */
   "two"
 ]
+```
+
+**Valid in both modes.** The list and the inline object each close on the line after the Block String's closing quotes.
+
+```yini
+^Example
+items = [
+  b"""
+    one
+  """
+]
+details = {
+  note: b"""
+    ready
+  """
+}
+/END
 ```
 
 ```yini
@@ -2990,20 +3007,22 @@ Notes:
 
 #### v1.0.0-RC.7x/RC.8-WIP
 
-- **Clarified:** [§3.1](#31-general-syntax-rules) distinguishes horizontal whitespace from line endings and refers to [§3.2](#32-whitespace-and-indentation) for the detailed rules.
 - **Changed:** A comma in a bracketed list may now begin a line in either mode. Empty elements are errors, and only lenient mode permits a comma after the last element. See [§10.1](#101-bracketed-lists-).
-- **Clarified:** [§12.1](#121-reserved-syntax) distinguishes the `@yini` marker and `/END` terminator from directive names reserved for future use.
 - **Changed:** In Escaped Strings, `\o` consumes the entire following ASCII digit run and `\0` rejects a following ASCII digit. See §6.2.1.
-- **Added:** Lenient root-level and section-level assignments accept `:` as an alternative to canonical `=`. Strict section members require `=`. See Section 4.3.
-- **Clarified:** The `hex:` number prefix applies in value positions. In a permitted member position, `hex:10` assigns decimal `10` to the key `hex`.
 - **Changed:** Missing assignment values now produce an error in both modes, including comment-only values such as `color = #FF9900`. Existing lenient files must supply the intended value explicitly. See Section 8.2.
-- **Added:** Case-insensitive `None` as an alias for `null`. The canonical spelling remains `null`.
-- **Clarified:** Empty sections have neither members nor subsections. They are valid in both modes, but implementations SHOULD warn. See Section 5.
 - **Changed:** Renamed Command Strings to Block Strings and replaced the `command` prefix with case-insensitive `block` and `b` prefixes. The `command` prefix is no longer supported in either parsing mode.
 - **Changed:** §3.2 defines literal control characters for every string form and backticked identifiers. Both modes reject literal NUL in Raw and Escaped strings, including triple-quoted forms.
 - **Changed:** Both modes now allow trailing ASCII spaces and tabs after either Block String delimiter.
 - **Changed:** A Block String can be followed on its closing line by a concatenation operator or a comma allowed by the surrounding list or inline object.
 - **Changed:** Both modes accept `//` and `#` line comments directly after the closing quotes of a Block String.
+- **Added:** Lenient root-level and section-level assignments accept `:` as an alternative to canonical `=`. Strict section members require `=`. See Section 4.3.
+- **Added:** Case-insensitive `None` as an alias for `null`. The canonical spelling remains `null`.
+- **Clarified:** The `hex:` number prefix applies in value positions. In a permitted member position, `hex:10` assigns decimal `10` to the key `hex`.
+- **Clarified:** Empty sections have neither members nor subsections. They are valid in both modes, but implementations SHOULD warn. See Section 5.
+- **Clarified:** [§12.1](#121-reserved-syntax) distinguishes the `@yini` marker and `/END` terminator from directive names reserved for future use.
+- **Clarified:** [§3.1](#31-general-syntax-rules) distinguishes horizontal whitespace from line endings and refers to [§3.2](#32-whitespace-and-indentation) for the detailed rules.
+- **Clarified:** [§6.4](#64-block-strings) explicitly rules out a closing bracket or brace as the first character after a Block String's closing quotes and any spaces or tabs on the same line.
+
 
 #### v1.0.0 RC 7
 - **Deprecated:** The Classic String name and `C`/`c` prefixes. Use Escaped String and `E`/`e` for new documents; `C`/`c` remain valid with identical behavior in both parsing modes, including Triple-Quoted strings.
