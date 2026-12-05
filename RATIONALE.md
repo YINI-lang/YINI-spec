@@ -321,7 +321,7 @@ Requiring `/END` in strict mode makes completion explicit. A missing marker can 
 
 This is especially useful in validation-oriented workflows, CI pipelines, generated configuration, file transfer, embedding, and copy-and-paste operations. Together with strict mode's structural requirements, it makes incomplete fragments more likely to be rejected rather than silently accepted as complete documents.
 
-The marker improves detection but cannot prove that all intended content is present: a fragment containing a complete section and `/END` may still be valid. It is an explicit completion signal, not an integrity check. Lenient mode leaves the marker optional because its priority is lower-friction hand editing.
+The marker improves detection but cannot prove that all intended content is present: a fragment containing a complete section and `/END` may still be valid. It is an explicit completion signal, not an integrity check. Lenient mode leaves the marker optional because its priority is lower-friction hand editing. See the [terminator rules in the specification](./YINI-Specification.md#35-document-terminator).
 
 **Historical authorial intent behind the spelling (non-normative):**
 
@@ -358,7 +358,7 @@ Native date, time, date-time, and other specialized types are desirable, but the
 
 Using `=` for root-level and section-level assignments and `:` inside objects gives each context a recognizable spelling. When editing by hand, authors may confuse the two. Lenient mode accepts either separator in both contexts so that this mistake does not stop the file from loading. The tradeoff is two spellings for the same data and a weaker visual distinction in lenient files. Documentation and examples teach the canonical forms, formatters prefer them, and strict mode requires them.
 
-Both lenient spellings are part of the language. Requiring all conforming lenient parsers to accept them, including mixtures, keeps acceptance predictable across implementations.
+Accepting both lenient spellings, including mixtures, keeps acceptance predictable across implementations. See the specification's [assignment separators](./YINI-Specification.md#43-type-rules) and [object member separators](./YINI-Specification.md#92-object-member-separators).
 
 Syntax determines a value's type. Quoting strings keeps text distinct from number and keyword literals. Requiring an opening bracket or brace on the assignment line distinguishes a compound value from a missing value followed by another line.
 
@@ -655,7 +655,7 @@ YINI requires an explicit value so an omission cannot become null. This follows 
 color = #FF9900
 ```
 
-The author may intend a colour, but `#` starts a comment and leaves the assignment without a value. Earlier lenient rules accepted this as null with a warning, so an application could receive null instead of the intended colour. That implicit conversion was removed. Both modes now reject the assignment.
+The author may intend a colour, but `#` starts a comment and leaves the assignment without a value. Earlier lenient rules accepted this as null with a warning, so an application could receive null instead of the intended colour. That implicit conversion was removed. Both modes now reject the assignment. See the [missing-value rule in the specification](./YINI-Specification.md#82-null-literal).
 
 Write the intended value explicitly:
 
@@ -673,11 +673,11 @@ The case-insensitive `None` alias offers a familiar spelling, especially for Pyt
 
 Inline objects express a small nested group as a value without opening a new section. Requiring member separators and unique names keeps that group representable as a map.
 
-**Similar behavior:** TypeScript and Python also allow a trailing comma after the last object or dictionary entry without creating another entry. YINI permits this only in lenient mode. See [ECMAScript object initializers](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-object-initializer) and [Python dictionary displays](https://docs.python.org/3/reference/expressions.html#dictionary-displays).
+**Similar behavior:** TypeScript and Python also allow a trailing comma after the last object or dictionary entry without creating another entry. YINI permits this only in lenient mode. See the [YINI trailing-comma rule](./YINI-Specification.md#trailing-commas-in-lists-and-inline-objects), [ECMAScript object initializers](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-object-initializer), and [Python dictionary displays](https://docs.python.org/3/reference/expressions.html#dictionary-displays).
 
 ### 9.2. Object Member Separators
 
-The canonical `:` follows familiar map syntax and marks entries within an object value. The reasons for lenient alternatives and canonical output are explained in [§4.3](#43-type-rules). Mixing separators inside one object is discouraged because it reduces visual consistency.
+The canonical `:` follows familiar map syntax and marks entries within an object value. The reasons for lenient alternatives and canonical output are explained in [§4.3](#43-type-rules). Mixing separators inside one object is discouraged because it reduces visual consistency. See the [object member separator rules in the specification](./YINI-Specification.md#92-object-member-separators).
 
 ## [10. List Literals](./YINI-Specification.md#10-list-literals)
 
@@ -692,7 +692,7 @@ An earlier drafts, when empty/missing values was threated as `null` in leanient 
 
 Earlier drafts experimented with a colon-based list shorthand. Although it saved some punctuation, it added no expressive capability beyond bracketed lists and introduced another grammar path, more edge cases, and a second mental model for the same data.
 
-Keeping lists delimited by `[ ... ]` gives authors one recognizable list representation and keeps both the specification and parser implementations smaller and easier to maintain. The lenient assignment `items: [1, 2]` uses the same bracketed value. A lenient trailing comma still helps hand editing; strict mode omits that optional punctuation for a more uniform list form.
+Keeping lists delimited by `[ ... ]` gives authors one recognizable list representation and keeps both the specification and parser implementations smaller and easier to maintain. The lenient assignment `items: [1, 2]` uses the same bracketed value. Allowing a trailing comma in lenient mode helps hand editing. Strict mode keeps the list form more uniform. See the [trailing-comma rule in the specification](./YINI-Specification.md#trailing-commas-in-lists-and-inline-objects).
 
 **Similar behavior:** TypeScript and Python also allow a trailing comma after the last array or list element without creating another element. YINI permits this only in lenient mode. See [ECMAScript array initializers](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-array-initializer) and [Python list displays](https://docs.python.org/3/reference/expressions.html#list-displays).
 
@@ -795,7 +795,7 @@ Limiting escapes to explicitly marked Classic strings preserves the literal mean
 
 ### 12.3. Lenient vs. Strict Modes
 
-Lenient mode accommodates hand editing, including selected conveniences such as trailing commas, while keeping their meaning defined. Strict mode removes those conveniences and requires a visible root section and terminator for stronger validation.
+Lenient mode accommodates hand editing by allowing conveniences such as trailing commas. Strict mode requires a visible root section and terminator for stronger validation. See the specification's [mode comparison](./YINI-Specification.md#1231-table-lenient-vs-strict-mode).
 
 Two modes add rules that authors and implementers must track, but avoid forcing every small hand-edited file to carry the strict-mode structure.
 
@@ -836,7 +836,7 @@ Validation checks the original source line endings, so strict mode still rejects
 
 ### 13.3. Value and Null Handling
 
-Missing values are errors in both modes; see §8.2. First-wins duplicate-key handling in lenient mode avoids silently replacing an earlier setting and requires a warning. See §12.2.1.
+See [§8.2 of the specification](./YINI-Specification.md#82-null-literal) for missing-value handling. First-wins duplicate-key handling in lenient mode avoids silently replacing an earlier setting and requires a warning. See §12.2.1.
 
 ### 13.4. Boolean Canonicalization
 

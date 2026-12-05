@@ -249,7 +249,7 @@ YINI prioritizes **clarity, structure, and predictability**. The features below 
 
 - **`@yini` Document Marker:** A YINI document supports a `@yini` marker near the top of the document. It identifies the document as YINI and MAY optionally declare the expected parsing mode.
 
-- **Document Terminator:** YINI supports an optional document terminator (`/END`); see Section 3.5 for mode-specific requirements. When present, it provides an unambiguous signal of document completion, which is especially helpful for streaming parsers and documents embedded within larger payloads.
+- **Document Terminator:** YINI supports a [document terminator (`/END`)](#35-document-terminator) with mode-specific requirements. When present, it provides an unambiguous signal of document completion, which is especially helpful for streaming parsers and documents embedded within larger payloads.
 
 ### 1.5. Terminology
 Uppercase requirement keywords—including MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY—carry the meanings defined by BCP 14 ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119.html) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174.html)). These special meanings apply only when the keywords are written entirely in uppercase.
@@ -269,7 +269,7 @@ These terms are used throughout this specification to describe YINI's grammar, s
 | Delimiter | A character (or sequence of characters) used to show where something starts, ends, or is separated from something else. |
 | Diagnostic | A warning or error reported by a parser or implementation. |
 | Disabled line | A line whose first non-whitespace characters are `--`; the entire line is ignored by the parser. |
-| Document terminator | The `/END` marker that explicitly marks the end of a YINI document. It is optional in lenient mode and required in strict mode. |
+| Document terminator | The `/END` marker that explicitly marks the end of a YINI document. See [§3.5](#35-document-terminator) for mode requirements. |
 | Escaped string | A string literal prefixed with `E` or `e`, where supported escape sequences are interpreted. The deprecated `C` and `c` prefixes have the same behavior. |
 | Explicit | Written or stated directly in the source text, code, or specification. |
 | Identifier | A name used for a key, object member key, or section name. |
@@ -285,7 +285,7 @@ These terms are used throughout this specification to describe YINI's grammar, s
 | Nested section | A section contained under another section, represented by a greater section depth. |
 | Null literal | The case-insensitive literals `null` and `None`, representing the null value. |
 | Number literal | A numeric value written using decimal notation or one of the supported base-prefixed forms. |
-| Object member | A key-value entry **inside an inline object**, normally written as `key: <value>`. For example: `num: 100` or `str: "Hello"`. In lenient mode only, it may also be written as `key = <value>`; conforming lenient-mode parsers MUST accept both separators. |
+| Object member | A key-value entry **inside an inline object**, normally written as `key: <value>`. For example: `num: 100` or `str: "Hello"`. See [§9.2](#92-object-member-separators) for the lenient alternative. |
 | Orphan member | A root-level member not contained in an explicit section. |
 | Parser | Software that reads a YINI document and produces a parsed data representation, or reports diagnostics. |
 | Raw string | A string literal that does not interpret escape sequences. Raw string behavior is the default. |
@@ -296,7 +296,7 @@ These terms are used throughout this specification to describe YINI's grammar, s
 | Section header | A line that introduces a section, using a section marker such as `^`, `§`, `>`, or `<`. |
 | Section marker | A character used to introduce a section header. The primary section marker is `^`. |
 | Simple identifier | An identifier written without backticks, using only letters, digits, and underscores, and not beginning with a digit. |
-| Strict mode | An optional parsing mode that enforces stricter structural validation, including exactly one explicit top-level section, no top-level orphan members, and a required document terminator (`/END`). It is not the default mode. |
+| Strict mode | An optional parsing mode that enforces stricter structural validation, including exactly one explicit top-level section, no top-level orphan members, and a required [document terminator (`/END`)](#35-document-terminator). It is not the default mode. |
 | String literal | A quoted text value. YINI strings MUST be quoted. |
 | Top-level section | A section at depth 1. Strict mode requires exactly one explicit top-level section. |
 | Triple-Quoted String | A string literal enclosed in `""" ... """` that may span multiple lines. |
@@ -631,15 +631,7 @@ Example:
 ```
 
 ### 3.5. Document Terminator
-**Mode requirement:** The document terminator is optional in lenient mode and required in strict mode.
-
-| Mode | `/END` requirement |
-|---|---|
-| Lenient mode | Optional |
-| Strict mode | Required |
-
-A YINI document MAY end with a terminator line in lenient mode.  
-A YINI document MUST end with a terminator line in strict mode.
+A YINI document MAY include a terminator line in lenient mode and MUST include one in strict mode. A file MUST NOT contain more than one terminator.
 
 The terminator line MAY end directly at `EOF`; no trailing `LF`, `CRLF`, or `CR` is required in either mode. In strict mode, a valid `/END` followed immediately by `EOF` satisfies the document-terminator requirement.
 
@@ -652,13 +644,12 @@ whose trailing content has been truncated, omitted, or incompletely copied.
 The terminator does not guarantee detection of every possible truncation,
 split, or partial-copy scenario.
 
-The default and recommended terminator is:
+The following example shows the canonical spelling.
 ```yini
 /END
 ```
 
-This line is **not case-sensitive** (`/end`, `/End`, etc. are also valid).
-Only **whitespace or comments** may appear after the terminator.
+The marker is case-insensitive (`/end` and `/End` are also valid).
 
 The terminator MAY be preceded by spaces or tabs, but the canonical form has no leading whitespace.
 
@@ -750,11 +741,11 @@ This section defines assignment separators and how a value's syntax determines i
 
 The canonical separator for root-level and section-level members is `=`. In lenient mode, authors MAY also use `:`, and conforming lenient-mode parsers MUST accept it. Both separators assign the same value and follow the same rules. They MAY be mixed across members of a document or section. In strict mode, section members MUST use `=`. Root-level orphan members are forbidden in strict mode (Section 12.2.1).
 
-Any number of spaces or tabs may appear before or after an assignment separator. The value MUST begin on the same logical line as the separator. For a list or object, this means that the opening `[` or `{` MUST appear on that line. A line ending before the value begins is a missing-value error, including a line ending inside a block comment.
+Any number of spaces or tabs may appear before or after an assignment separator. The value MUST begin on the same logical line as the separator. For a list or object, this means that the opening `[` or `{` MUST appear on that line. This applies to line endings inside block comments as well. See [§8.2](#82-null-literal) for missing-value handling.
 
-Inside inline objects, the canonical separator is `:`. Section [9.2](#92-object-member-separators) defines their separator rules.
+See [§9.2](#92-object-member-separators) for inline object member separators.
 
-Documentation and examples SHOULD teach and use the canonical spelling for each context, unless their purpose requires showing an alternative. Tools and formatters SHOULD normalize root-level and section-level separators to `=` and inline object separators to `:`.
+Documentation and examples SHOULD teach and use the canonical spelling for each context, unless their purpose requires showing an alternative. Tools and formatters SHOULD normalize separators to the canonical spelling for their context.
 
 ```yini
 // Canonical spelling.
@@ -800,9 +791,7 @@ If the value matches any of the following keywords `true`, `false`, `on`, `off`,
 If the value is a bracketed sequence (`[ ... ]`) of values, separated by commas, the entire value is treated as a List. List items MAY be any supported YINI value type: string, number, boolean, null, list, or inline object.
 
 #### Null
-The keywords `null` and `None` (case-insensitive) represent **Null**. Missing values are errors in both modes. See Section 8.2.
-
-Missing values inside lists or objects are not treated as `Null`. A trailing comma inside a list or object is permitted only in lenient mode and is ignored; in strict mode it is an error.
+The keywords `null` and `None` (case-insensitive) represent **Null**. See [§8.2](#82-null-literal) for missing values.
 
 **Summary:**
 
@@ -813,7 +802,7 @@ Missing values inside lists or objects are not treated as `Null`. A trailing com
 | `3.1415` | **Number** (float) |
 | `true`, `FALSE`, `On`, `off`, `YES`, `No` _(any casing)_| **Boolean** |
 | `null` or `None` _(any casing)_ | **Null** |
-| _(missing value)_ | **ERROR in both modes** |
+| _(missing value)_ | **Error in both modes** (see [§8.2](#82-null-literal)) |
 | _(Any value such as unquoted words that are not booleans, numbers, or null literals)_ | **ERROR** |
 
 **Example:**
@@ -1858,7 +1847,9 @@ object = { value: None }
 
 Quoted forms such as `"None"` are strings. In identifier positions, these spellings are ordinary case-sensitive names. For example, `None = NONE` defines a key named `None` with a null value, and `none` is a different key.
 
-Every assignment MUST have an explicit value. If the logical line ends or reaches EOF before a value begins, the assignment MUST produce an error in both modes. This includes assignments followed only by whitespace or comments. Missing list items and missing inline object values are also errors. Recovery MUST NOT accept the document by inserting null or dropping the incomplete member.
+Every assignment MUST have an explicit value. If the logical line ends or reaches EOF before a value begins, the assignment MUST produce an error in both modes. This includes assignments followed only by whitespace or comments.
+
+Missing list items, missing inline object values, and empty inline object member slots MUST produce errors in both modes. Recovery MUST NOT accept the document by inserting `null`, dropping an incomplete member, or dropping an empty collection slot. See [§14.1.2](#1412-graceful-degradation) for partial recovery.
 
 ```yini
 ^ Settings
@@ -1870,7 +1861,7 @@ items = [1, , 2]        // Error in both modes: Missing list item.
 
 An explicit empty string (`""` or `''`), list (`[]`), or object (`{}`) is a value and is valid in both modes.
 
-Trailing commas do not create null values. A trailing comma is ignored in lenient mode and MUST produce an error in strict mode:
+The following examples illustrate the [rule for trailing commas](#trailing-commas-in-lists-and-inline-objects).
 
 ```yini
 items = [1, 2, ]        // Lenient mode: [1, 2]. Strict mode: Error.
@@ -1942,9 +1933,8 @@ The following structural rules apply to inline objects:
 - Between { and }, zero or more object members may appear.
 - Object members are separated by commas.
 - Leading commas are not allowed.
-- Empty member slots are not allowed.
-- In lenient mode only, a trailing comma after the last member is permitted and ignored.
-- In strict mode, trailing commas are invalid.
+- Empty member slots are [missing-value errors](#82-null-literal).
+- See [Trailing commas in lists and inline objects](#trailing-commas-in-lists-and-inline-objects) for mode-specific handling.
 - Whitespace is ignored except inside quoted strings and backticked identifiers.
 - Where §3.3 allows a line comment, it may begin after a complete token, even without preceding whitespace. A comment marker MUST NOT split a token.
 - Object member keys MUST be unique within the same inline object.
@@ -1952,7 +1942,7 @@ The following structural rules apply to inline objects:
   * In strict mode, any duplicate object member key MUST result in an error.
   * Implementations MUST NOT silently overwrite an earlier object member with a later one.
 
-The **canonical object member separator is `:`.** See Section 9.2, "Object Member Separators", for the exact separator rules in lenient and strict mode.
+See [§9.2](#92-object-member-separators) for object member separators.
 
 Examples:
 ```yini
@@ -2073,7 +2063,7 @@ Lists in YINI correspond to *arrays* in JSON and many programming languages (e.g
 YINI defines lists using square brackets `[ ]`, similar to JSON.
 
 ### 10.1. Bracketed Lists (`[...]`)
-A list contains zero or more comma-separated values. A root-level or section-level member canonically assigns it with `=`, as in `items = [1, 2]`. Section 4.3 defines the lenient `:` alternative and the same-logical-line requirement for the opening `[`.
+A list contains zero or more comma-separated values. A root-level or section-level member canonically assigns it with `=`, as in `items = [1, 2]`. See [§4.3](#43-type-rules) for assignment separators and the same-logical-line requirement for the opening `[`.
 
 Whitespace (spaces, tabs, and newlines) is allowed within the brackets.
 A line break MAY appear before or after a comma. Starting a list with a comma or leaving an element empty between commas MUST produce an error in both modes.
@@ -2084,7 +2074,7 @@ list2 = [100, 200, 300]
 list3 = []  // An empty list.
 ```
 
-In lenient mode, a comma after the last element is permitted and ignored. In strict mode, a trailing comma MUST produce an error.
+See [Trailing commas in lists and inline objects](#trailing-commas-in-lists-and-inline-objects) for mode-specific handling.
 
 ```yini
 // A list with THREE items.
@@ -2190,7 +2180,7 @@ The following characters and character sequences are reserved by the YINI syntax
 | `{ }` | Object literal |  |
 | `` ` `` | Identifier delimiter | Opens and closes a backticked identifier |
 | `--` | Line disabling |  |
-| `/END` | Document terminator | Marks the end of a YINI document; case-insensitive, optional in lenient mode, and required in strict mode |
+| `/END` | Document terminator | Marks the end of a YINI document. See [§3.5](#35-document-terminator). |
 | `%` | Binary prefix (deprecated) | Begins a binary number; use `0b` instead (see [Section 7.4](#74-number-formats)) |
 | `hex:` | Hexadecimal number prefix | Begins an explicit hexadecimal number literal; case-insensitive |
 | `@` | Directive prefix | Introduces the `@yini` marker ([§2.4](#24-yini-marker-yini)). The directive names listed below are reserved for future use. |
@@ -2240,7 +2230,7 @@ Note: In lenient mode, top-level members outside any section may be accepted. In
   ^^ x // Error: conflicts with member `x` in section `A`.
   ```
 - Lines that do not match any syntactic role (member, comment, section, terminator) are considered malformed.
-- The document terminator (`/END`) is **optional in lenient (default) mode** and **required in strict mode**.
+- See [§3.5](#35-document-terminator) for the document terminator requirements.
 - **In lenient (default) mode, an empty document is permitted.** A document that contains only whitespace, comments, and/or disabled lines (`--`) is considered empty. In such cases, the parser MUST NOT fail; it SHOULD instead report a warning diagnostic indicating that the document appears empty or contains no meaningful content.
 - **In strict mode, an empty document is invalid.** A document that contains only whitespace, comments, and/or disabled lines (`--`) MUST result in an error.
 
@@ -2267,29 +2257,10 @@ Parsers MUST check the file's original line endings before normalizing string va
 - Values MUST be one of the supported data types: **String**, **Number**, **Boolean**, **Null**, **List**, or **Object**.
 - Boolean values are **case-insensitive**: `True`, `On`, `Yes`, etc.
 - Null values: `null` and `None` in any casing are interpreted as the same null value.
-- Member separators follow Sections 4.3 and 9.2.
+- See [§4.3](#43-type-rules) and [§9.2](#92-object-member-separators) for member separators.
 
 #### 12.2.5. Document Terminator
-**Note:** The authoritative syntax and placement rules for the document terminator are defined in Section 3.5, "Document Terminator". This section restates the validation requirements by mode.
-
-- In lenient mode, the terminator is optional.
-- In strict mode, the terminator is required.
-- See Section 3.5, "Document Terminator", for terminator syntax.
-- A valid YINI file in **strict mode** MUST end with the terminator marker (`/END`).
-- A valid YINI file in **lenient mode** MAY end with the terminator marker (`/END`).
-- A valid terminator line MAY end directly at `EOF`; a trailing line ending is not required.
-- Only one terminator is permitted per file.
-- Missing terminators:
-  * **In lenient mode:** No error is required.
-  * **In strict mode:** MUST be treated as an error.
-- After the terminator, only whitespace and comments are allowed.
-- Any other content appearing after the terminator MUST result in an error.
-
-##### Table: Terminator Requirement by Mode
-| Mode | Terminator Requirement |
-|---|---|
-| Lenient | Optional |
-| Strict  | Required |
+Validate the document terminator using the mode, placement, and end-of-file rules in [§3.5](#35-document-terminator).
 
 #### 12.2.6. Escaping and String Literals
 - Escape sequences are **ONLY allowed** in Escaped strings and their Triple-Quoted forms, prefixed with `E`/`e` or the deprecated `C`/`c` aliases.
@@ -2321,13 +2292,9 @@ Some YINI parsers may support multiple **validation modes**:
 
 - **Lenient mode** is the default mode of operation.
   - Useful for hand-edited configuration files.
-  - Permissive with minor issues (for example, trailing commas after the last value/member are ignored, and mixed line endings are tolerated).
+  - Tolerates mixed line endings as described in [§12.2.3](#1223-line-endings).
   - Root-level orphan members are permitted and MUST be accepted. In the abstract YINI data model, they are mounted directly on the document root alongside explicitly defined top-level sections.
-  - The document terminator (`/END`) is optional in lenient mode and MAY be omitted entirely. If present, it marks the end of the YINI document. Any non-comment, non-whitespace content appearing after it MUST result in an error.
   - All typing rules still apply. For example, string literals MUST be quoted: if a value is not quoted, it is not a string — no exceptions.
-  - Every assignment requires an explicit value. Missing values MUST produce an error (see Section 8.2).
-  - A trailing comma after the last value/member inside a list or object is ignored.
-  - Both member separators are accepted, as defined in Sections 4.3 and 9.2.
   - In lenient (default) mode, an empty document is permitted. For this purpose, a document containing only whitespace, comments, and/or disabled lines (`--`) is considered empty. An implementation MUST NOT treat such a document as a parse failure solely because it is empty; however, it SHOULD report a warning diagnostic indicating that the document appears empty or contains no meaningful content.
 
 #### Strict Mode
@@ -2335,16 +2302,12 @@ Some YINI parsers may support multiple **validation modes**:
 - **Strict mode** is an optional mode with stricter rules.
   - Intended for production and tool-chain use.
   - Enforces full well-formedness.
-  - Every assignment requires an explicit value, as in lenient mode (see Section 8.2).
-  - Stray trailing commas after the last value/member inside lists and objects are not permitted.
   - Strict mode requires exactly one explicit top-level section. Any additional sections MUST appear only as subsections nested within that section. Top-level orphan members are not allowed in strict mode. Otherwise, an error MUST be reported.
+
+    **Note:** The top-level section requirement and the [document terminator](#35-document-terminator) help detect incomplete documents. A fragment containing a complete top-level section and `/END` can still pass both structural checks.
+
   - A document declaring `@yini lenient` MUST produce a mode-mismatch warning in strict mode and MUST still satisfy all strict-mode content and structural requirements. See Section 2.4.1. Strict mode MAY also be used when the declaration is absent.
-  - The document terminator (`/END`) MUST be present in a YINI document in strict mode. It marks the end of the document. Any non-comment, non-whitespace content appearing after it MUST result in an error.
-
-    **Note:** Requiring exactly one explicit top-level section and `/END` helps detect incomplete documents. A fragment without the required top-level section or terminator is invalid in strict mode. These checks do not guarantee detection of every truncation, split, or partial copy: a fragment containing a complete top-level section and `/END` may still form a structurally valid document.
-
   - Empty sections are valid with a recommended warning, as defined in Section 5.
-  - Members use their canonical separators, as defined in Sections 4.3 and 9.2.
   - Files intended for strict-mode parsing MAY use the `.strict.yini` filename suffix as described in Section 2.2.1. This suffix is only a naming convention and does not select strict mode or replace strict-mode validation. An explicit `@yini strict` declaration MAY still be used when the document should declare its expected mode.
   - In strict mode, an empty document is invalid. For this purpose, a document containing only whitespace, comments, and/or disabled lines (`--`) is considered empty. Parsing such a document MUST result in an error.
 
@@ -2368,6 +2331,10 @@ list_bracketed3 = [1, 2]        // ✅ OK
 object6 = { a: 1, b: 2 }        // ✅ OK
 ```
 
+#### Trailing commas in lists and inline objects
+
+In lenient mode, a single trailing comma after the final list element or inline object member MAY appear before the closing bracket or brace and MUST be ignored. The resulting collection contains the same elements or members as it would without that comma. In strict mode, a trailing comma MUST produce an error. See [§8.2](#82-null-literal) for missing values and empty collection slots.
+
 #### 12.3.1. Table: Lenient vs. Strict Mode
 | Feature                 | Lenient Mode (Default) | Strict Mode | Notes |
 |-------------------------|:----------------------:|:-----------:|-------|
@@ -2377,13 +2344,13 @@ object6 = { a: 1, b: 2 }        // ✅ OK
 | Duplicate sections under the same parent | ❌ Error | ❌ Error | A duplicate section makes the document invalid in both modes. Implementations MUST NOT merge or overwrite sections. |
 | Exactly one explicit top-level section required | ❌ | ✅ | In strict mode, all other sections MUST be nested within it.  |
 | Top-level orphan members allowed      | ✅ | ❌ | In lenient mode they are mounted directly on the document root. |
-| `/END` required at end of document                       | ❌ | ✅ |   |
-| `:` for root-level or section-level assignments | ✅ | ❌ | See Section 4.3. Canonical assignment spelling uses `=`. |
-| `=` inside inline objects | ✅ | ❌ | Conforming lenient-mode parsers MUST accept `key = "value"` inside `{ ... }`; strict mode requires canonical `key: "value"`. |
-| Mixed `:` and `=` inside same inline object | ⚠️ Valid but discouraged | ❌ | Conforming lenient-mode parsers MUST accept mixed separators, but formatters SHOULD normalize all inline object members to `:`. |
-| Trailing commas after value (inside lists/objects)| ✅ | ❌ | In lenient mode the comma is ignored, error in strict mode  |
-| Missing value | ❌ Error | ❌ Error | Every assignment requires an explicit value. See Section 8.2. |
-| Empty value before comma | ❌ Error | ❌ Error | Applies to cases such as `key = ,`, `[1, , 2]`, or `{ a: , b: 2 }`. Both modes MUST report an error; recovery does not make the document valid. |
+| Document terminator (`/END`) | Optional | Required | [§3.5](#35-document-terminator) |
+| `:` for root-level or section-level assignments | ✅ | ❌ | [§4.3](#43-type-rules) |
+| `=` inside inline objects | ✅ | ❌ | [§9.2](#92-object-member-separators) |
+| Mixed `:` and `=` inside same inline object | ⚠️ Valid but discouraged | ❌ | [§9.2](#92-object-member-separators) |
+| Trailing comma after the final list element or inline object member | Ignored | Error | [Trailing commas](#trailing-commas-in-lists-and-inline-objects) |
+| Missing value | ❌ Error | ❌ Error | [§8.2](#82-null-literal) |
+| Empty value before comma | ❌ Error | ❌ Error | Examples include `key = ,`, `[1, , 2]`, and `{ a: , b: 2 }`. See [§8.2](#82-null-literal). |
 | Invalid escape sequences | ❌ Error | ❌ Error | Both modes MUST report an error. Continuing to collect diagnostics does not make the document valid. |
 | String concatenation with non-string scalar operands | ✅ | ❌ | The first operand must be a string literal. See [§6.6](#66-string-concatenation). |
 | Multi-line concatenation after `+` | ✅ | ✅ | See [§6.6](#66-string-concatenation) for operator placement. |
@@ -2471,7 +2438,7 @@ Otherwise, an error MUST be reported.
 
 ### 13.3. Value and Null Handling
 
-* Missing values MUST produce an error in both modes. See Section 8.2.
+* See [§8.2](#82-null-literal) for missing values.
 * Key uniqueness:
   - Keys MUST be unique within the same section and nesting level.
   - In **lenient mode**, later duplicate keys MUST be ignored, and the implementation MUST report the duplicate as a warning diagnostic.
@@ -2487,34 +2454,29 @@ Otherwise, an error MUST be reported.
 * Boolean literals MUST NOT be written as `1` or `0`. Host applications MAY perform their own conversions after parsing, but such conversions are outside the YINI data model and this specification.
 
 ### 13.5. Objects
-Inline object members use `:` as the canonical separator:
+The first example uses the canonical spelling defined in [§9.2](#92-object-member-separators).
 
 ```yini
 obj = { a: 1, b: 2 }
 ```
 
-Section 9.2 defines the equivalent lenient forms shown below.
+The next two examples use forms allowed only in lenient mode.
 
 ```yini
 obj = { a = 1, b = 2 }
 ```
 
-Mixed object separators are also valid in lenient mode.
-
 ```yini
 obj = { a: 1, b = 2 }  // Discouraged in lenient mode; invalid in strict mode.
 ```
 
-Any empty slot inside `{ ... }`, for example:
+The following invalid example contains an [empty object member slot](#82-null-literal).
 
 ```yini
 object = { a: 1, , b: 2 }
 ```
 
-MUST produce an error diagnostic in both lenient and strict mode. A parser MAY
-continue to collect diagnostics, but the document remains invalid. It MUST NOT
-accept the empty slot by inserting `null` or dropping the slot from a successful
-parse result.
+See [§14.1.2](#1412-graceful-degradation) for rules on continuing to collect diagnostics after an error.
 
 ### 13.6. Lists
 
@@ -2524,9 +2486,9 @@ The syntax for a list is:
   items = ["a", "b", "c"]
   ```
 
-See [§10.1](#101-bracketed-lists-) for comma placement, missing elements, and trailing commas.
+See [§10.1](#101-bracketed-lists-) for list syntax and [Trailing commas in lists and inline objects](#trailing-commas-in-lists-and-inline-objects) for mode-specific handling.
 
-The opening `[` must follow the assignment separator on the same logical line (Section 4.3). Otherwise the member has no value, as in this invalid example:
+The following invalid example illustrates the [same-logical-line rule](#43-type-rules) for opening brackets.
   ```yini
   invalidList = // Error in both modes: Missing value.
   [1, 2, 3]     // Invalid standalone line; not the value of invalidList.
@@ -2629,9 +2591,9 @@ successful, conforming YINI parse result.
 
 Warning diagnostics for constructs explicitly permitted by the active mode do
 not, by themselves, make a document invalid. For example, first-wins duplicate
-key handling is valid in lenient mode and requires a warning. Missing values,
-duplicate sections, empty collection slots, and unsupported escapes are invalid
-in both modes and require errors.
+key handling is valid in lenient mode and requires a warning. See
+[§8.2](#82-null-literal) for missing values and empty collection slots.
+Duplicate sections and unsupported escapes are invalid in both modes and require errors.
 
 For example, both assignments below are invalid in both modes:
 
@@ -3149,22 +3111,22 @@ The grammar recognizes leading numeric signs as separate tokens. The implementin
 Below are some common mistakes and misunderstandings when writing YINI files, especially for users familiar with other formats such as YAML, JSON, or classic INI. This table clarifies syntax edge cases and helps avoid subtle bugs.
 
 #### Trailing commas in list and objects
-Trailing commas after values or members inside lists or objects never produce `Null` values. Strict mode disallows a comma with no element after it altogether.
+See [Trailing commas in lists and inline objects](#trailing-commas-in-lists-and-inline-objects) for mode requirements.
 
 ✅ YINI Syntax Cheatsheet – Common Confusions
 | **Element**       | **Correct Syntax**              | **Common Mistake**              | **Clarification** |
 |-------------------|----------------------------------|----------------------------------|--------------------|
-| Root/section member | `name = "John"` | Non-canonical lenient form: `name: "John"` | See Section 4.3 for separator rules. Strict section members require `=`. |
-| List assignment | `items = ["a", "b", "c"]` | `items: "a", "b", "c"` or bare `items:` | A list requires brackets and must start on the separator's logical line, including with lenient `:` assignments. |
-| Inline List        | `items = ["a", "b", "c"]`       | `items =` followed by newline and `[` on next line | The line break leaves `items` without a value, which is an error in both modes. The `[` on the next line is not its value. |
-| Trailing comma (inline) | `list = ["a", "b", "c",]`   | Empty value assumed to be null           | The comma is ignored, and does NOT add any `null` item at the end of the list. The result is same as: `list = ["a", "b", "c"]` |
+| Root/section member | `name = "John"` | Using `name: "John"` in strict mode | [Assignment separators](#43-type-rules) |
+| List assignment | `items = ["a", "b", "c"]` | `items: "a", "b", "c"` or bare `items:` | See [list syntax](#101-bracketed-lists-) and [value placement](#43-type-rules). |
+| Inline List | `items = ["a", "b", "c"]` | `items =` followed by newline and `[` on next line | The line break leaves `items` without a value. See [§4.3](#43-type-rules) and [§8.2](#82-null-literal). |
+| Trailing comma (inline) | `list = ["a", "b", "c",]` (lenient only) | Expecting a fourth item with value `null` | The lenient result is `["a", "b", "c"]`. See [Trailing commas](#trailing-commas-in-lists-and-inline-objects). |
 | Comments | `# Comment`, `#Comment`, or `// Comment` | Assuming `#Comment` is not a comment | Outside string literals and backticked identifiers, `#` always begins a comment. No whitespace is required. |
-| Hex values | `color = 0xFF0033` or `color = hex:FF0033` | `color = #FF0033` | `#FF0033` is a comment, leaving `color` without a value. This is an error in both modes. |
+| Hex values | `color = 0xFF0033` or `color = hex:FF0033` | `color = #FF0033` | `#FF0033` is a comment, leaving `color` without a value. See [§8.2](#82-null-literal). |
 | Disable line       | `--key = "something"`           | Treated like a comment          | Entire line is ignored, including valid config syntax. |
 | List nesting       | `list = [[1, 2], [3, 4]]`       | Using inner lists without brackets | All nested lists MUST be bracketed explicitly. |
 | Section skipping   | `^^ Section`, `^^^ Subsection`  | Jumping directly to `^^^`       | ❌ Invalid — cannot skip intermediate nesting levels. |
-| Inline object member separator | `obj = { a: 1, b: 2 }` | Non-canonical lenient form: `obj = { a = 1, b = 2 }` | `:` is the canonical separator inside inline objects. The `=` form is valid in lenient mode and conforming lenient-mode parsers MUST accept it, but formatters SHOULD normalize it to `:`. In strict mode, `=` inside inline objects is invalid. |
-| Mixed object separators | `obj = { a: 1, b: 2 }` | `obj = { a: 1, b = 2 }` | Mixing `:` and `=` inside the same inline object is discouraged in lenient mode and invalid in strict mode. |
+| Inline object member separator | `obj = { a: 1, b: 2 }` | Using `obj = { a = 1, b = 2 }` in strict mode | [Object member separators](#92-object-member-separators) |
+| Mixed object separators | `obj = { a: 1, b: 2 }` | Using `obj = { a: 1, b = 2 }` in strict mode | Mixing is discouraged in lenient mode. See [Object member separators](#92-object-member-separators) |
 | Quote characters | `text = "hello"` or `text = 'hello'` | Using curly quotes as delimiters (start/end characters): `text = “hello”` | String delimiters MUST be plain ASCII quotes: `'` U+0027 or `"` U+0022. Curly quotes may appear inside strings as ordinary text, but they do not delimit strings. |
 | String concatenation start | `text = "value: " + 123` | `text = 123 + " value"` | The first example uses a number as a later operand in lenient mode. See [§6.6](#66-string-concatenation). |
 | Multi-line concatenation | `text = "hello " +`<br>`       "world"` | Placing `+` at the start of the next line | See the line-break rule in [§6.6](#66-string-concatenation). |
