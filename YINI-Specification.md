@@ -1265,12 +1265,13 @@ problems, but it MUST still mark the document as invalid. See Section 14.1.2,
 
 ### 6.3. Triple-Quoted Strings
 A **Triple-Quoted String** is a string literal that:
-- **Begins** with `"""` and **ends** at the next `"""` sequence that is recognized as the closing delimiter.
+- **Begins** with `"""`.
 - **May span multiple lines**, including embedded newline characters.
-- In a Raw Triple-Quoted String, the sequence `"""` cannot appear as content because it terminates the string. In an Escaped Triple-Quoted String, quote characters may be escaped using `\"`.
 - Without a prefix, a Triple-Quoted String is Raw: escape sequences are not interpreted.
 - With an `E` or `e` prefix, escape sequences are interpreted using the same rules as Escaped Strings. The deprecated `C`/`c` aliases have the same behavior.
 - With an `R` or `r` prefix, behavior is identical to the unprefixed Raw form. The `R` prefix is allowed only for explicitness.
+
+A Raw Triple-Quoted String closes at the first `"""` after its opening delimiter. An Escaped Triple-Quoted String closes at the first three consecutive unescaped double quotes after its opening delimiter. In the Escaped form, `\"` puts a double quote in the value. The closing delimiter consumes exactly three quotes. Any further quotes in the same run are outside the string.
 
 By default, Triple-Quoted Strings are treated as **Raw** — escape sequences are not interpreted. To explicitly indicate that a Triple-Quoted String is raw, a prefix `R` (or `r`) MAY be used. This prefix is purely **syntactic sugar** and does not affect its default behavior.
 
@@ -1296,6 +1297,22 @@ E"""This spans multiple lines with a tab\tand newline\n"""
 e"""Quotes inside: "double" and 'single'"""
 
 E"""This also interprets \n as a newline."""
+```
+
+**Invalid in both modes.** The first three quotes in the final run close the Raw string. The fourth quote makes the assignment invalid.
+
+```yini
+^Example
+message = """say "hi""""
+/END
+```
+
+**Valid in both modes.** The Escaped form produces `say "hi"`.
+
+```yini
+^Example
+message = E"""say "hi\""""
+/END
 ```
 
 Triple-Quoted Strings keep spaces, tabs, blank lines, and the positions of line breaks. In both lenient and strict mode, each source line ending (`LF`, `CRLF`, or `CR`) in the content MUST become one LF (`U+000A`) in the parsed value. This applies with or without a prefix.
@@ -3022,6 +3039,7 @@ Notes:
 - **Clarified:** [§12.1](#121-reserved-syntax) distinguishes the `@yini` marker and `/END` terminator from directive names reserved for future use.
 - **Clarified:** [§3.1](#31-general-syntax-rules) distinguishes horizontal whitespace from line endings and refers to [§3.2](#32-whitespace-and-indentation) for the detailed rules.
 - **Clarified:** [§6.4](#64-block-strings) explicitly rules out a closing bracket or brace as the first character after a Block String's closing quotes and any spaces or tabs on the same line.
+- **Clarified:** [§6.3](#63-triple-quoted-strings) defines which three quotes close a Raw or Escaped Triple-Quoted String and illustrates a run of four quotes.
 
 
 #### v1.0.0 RC 7
