@@ -1,0 +1,8 @@
+/*
+  Primary failure: lexical.
+  Rule: A member key cannot contain U+061C ARABIC LETTER MARK.
+*/
+
+^ Settings
+`a؜b` = 1
+/END

@@ -1,0 +1,8 @@
+/*
+  Primary failure: syntactic invalid section header.
+  Rule: A section name cannot contain U+FEFF.
+*/
+
+^ `a﻿b`
+value = 1
+/END

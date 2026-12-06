@@ -141,7 +141,10 @@ fragment IDENT_SIMPLE_LX
 //   ;
 fragment IDENT_BACKTICKED
 //  : '`' ( '\\' ('`' | '\\') | ~[\u0000-\u001F`\\] )* '`'
-  : '`' ( '\\' ('`' | '\\') | ~[\u0000-\u001F\u007F-\u009F`\\] )* '`'
+  // The character exclusions follow Sections 3.2 and 3.4 of the specification.
+  : '`' ( '\\' ('`' | '\\')
+        | ~[\u0000-\u001F\u007F-\u009F\u061C\u200B\u200E-\u200F\u202A-\u202E\u2066-\u2069\uFEFF`\\]
+        )* '`'
   ;
 
 fragment SECTION_NAME_PART

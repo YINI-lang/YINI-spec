@@ -1,0 +1,8 @@
+/*
+  Primary failure: lexical.
+  Rule: An inline object key cannot contain U+200B.
+*/
+
+^ Settings
+items = { `a​b`: 1 }
+/END

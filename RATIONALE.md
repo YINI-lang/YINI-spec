@@ -305,11 +305,13 @@ Keeping simple identifiers close to this common denominator makes them immediate
 
 Backticked identifiers provide an explicit alternative for names that do not fit the simple form, including names containing spaces or punctuation. Inside a backticked identifier, `` \` `` represents a literal backtick and `\\` represents a literal backslash. These escapes allow names from other data models to be represented without making the closing delimiter ambiguous. A literal backslash inside a backticked name must therefore be written as `\\`.
 
-Whitespace surrounding an identifier token is insignificant, but content inside backticks is never trimmed or normalized. Leading, trailing, and internal spaces inside the delimiters are part of the identifier, so distinct source names do not collapse to one name.
+Whitespace around an identifier is for layout. Spaces inside backticks are part of the name, including spaces at the beginning or end. Comparing decoded names without Unicode normalization preserves the code points supplied by the author. Normalization could merge distinct names and change which setting a key identifies. See [how the specification compares names](./YINI-Specification.md#when-names-are-the-same).
 
 **Backticked identifiers are intended to remain names rather than become another form of string literal.**
 
-Limiting escapes to the backtick and backslash keeps the end of a name easy to recognize. The reasons for restricting invisible characters in names are described in [§6](#6-string-literals).
+Limiting escapes to the backtick and backslash keeps the end of a name easy to recognize. The reasons for restricting control characters in names are described in [§6](#6-string-literals).
+
+Bidirectional controls can change how a name is displayed. A zero-width space or zero-width no-break space can make two distinct names look the same. A fixed list gives every parser the same rule. The zero-width non-joiner and joiner remain available because some languages need them for correct spelling or shaping. [Formatting characters in names](./YINI-Specification.md#formatting-characters-in-names) · [Unicode guidance on joiners](https://www.unicode.org/reports/tr39/#Joining_Controls)
 
 **Similar behavior:** C11 identifiers use the same basic ASCII form, but C11 also permits universal character names and implementation-defined characters and applies language-specific keyword and reserved-identifier rules. Kotlin uses backticks for identifiers that need characters outside its ordinary identifier form, including spaces. YINI's allowed characters and escapes differ. See the [C11 committee draft, Section 6.4.2.1](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf) and the [Kotlin language specification](https://kotlinlang.org/spec/syntax-and-grammar.html#identifiers).
 
@@ -633,6 +635,8 @@ Using one unambiguous meaning for `#` simplifies tokenization and supports YINI'
 
 Binary makes flags and bit masks easy to read. The `%` binary prefix is deprecated because it is less conventional, and `%` is commonly associated with modulo operations or percentages in programming. Preferring the explicit `0b` prefix improves readability for developers unfamiliar with number bases.
 
+A base prefix tells the parser how to read the digits. The same signed range applies in every base, so overflow depends on the value of the literal. For example, `0xFFFFFFFFFFFFFFFF` denotes the positive integer `18446744073709551615`, which exceeds the signed maximum. An application can carry that unsigned mask as quoted text such as `"0xFFFFFFFFFFFFFFFF"` and interpret it itself. See the [numeric interpretation rules](./YINI-Specification.md#71-numbers).
+
 **Historical note:** The `%` alias was inspired by the author's experience with assembly programming on the Commodore Amiga under AmigaOS. It offered a shorter spelling familiar from assemblers; see [vasm's Motorola syntax](https://github.com/Leffmann/vasm/blob/master/doc/syntax_mot.texi) and [ca65's binary prefix](https://cc65.github.io/doc/ca65.html#ss4.2).
 
 Octal suits Unix file permissions.
@@ -865,6 +869,11 @@ TODO: Add implementation-specific motivation beyond the lexical boundaries in §
 ### 13.10. Additional Implementation Guidance
 
 Position metadata and clear diagnostics help authors locate mistakes. TODO: Explain which recommendations are essential for interoperability and which are only developer-experience guidance.
+
+### 13.11. Security Considerations
+
+Strings can carry text that requires invisible formatting characters. Making literal occurrences visible during source review helps readers see which characters are actually present without altering the string's value.  
+**Similarly, for identifiers,** a tool can flag names that would match after Unicode normalization so an author can verify whether the distinction was intentional. [Specification guidance](./YINI-Specification.md#1311-security-considerations)
 
 ## [14. Compatibility and Versioning](./YINI-Specification.md#14-compatibility-and-versioning)
 

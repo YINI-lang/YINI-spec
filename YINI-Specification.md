@@ -145,7 +145,8 @@ For more feedback details, see section D.2, _“Acknowledgments & Special Thanks
 &nbsp;&nbsp;&nbsp;&nbsp;13.7. String Concatenation  
 &nbsp;&nbsp;&nbsp;&nbsp;13.8. String Literal Types  
 &nbsp;&nbsp;&nbsp;&nbsp;13.9. Comments  
-&nbsp;&nbsp;&nbsp;&nbsp;13.10. Additional Implementation Guidance
+&nbsp;&nbsp;&nbsp;&nbsp;13.10. Additional Implementation Guidance  
+&nbsp;&nbsp;&nbsp;&nbsp;13.11. Security Considerations
 
 **14. Compatibility and Versioning** ([Link ⇨](./YINI-Specification.md#14-compatibility-and-versioning))  
 &nbsp;&nbsp;&nbsp;&nbsp;14.1. Fallback Rules  
@@ -588,7 +589,7 @@ If `;` appears after meaningful content outside a string literal, it is not trea
 Block comments may appear between any two members, or on their own lines. They cannot appear inside a quoted string or within an identifier. Comments are ignored by parsers and exist solely for human readability.
 
 ### 3.4. Identifiers
-Identifiers are names used for keys (in member assignments) and for section names (in section headers).
+YINI uses identifiers for member keys, inline object keys, and section names.
 
 An _**identifier**_ can be written in one of the following forms:
 
@@ -629,6 +630,31 @@ Example:
 `Description of Project`
 `Amanda's Project`
 ```
+
+#### Formatting characters in names
+
+In both strict and lenient mode, identifiers MUST NOT contain any of the following
+code points. This rule applies to member keys, inline object keys, and section
+names.
+
+- Bidirectional controls `U+061C`, `U+200E`–`U+200F`,
+  `U+202A`–`U+202E`, and `U+2066`–`U+2069`.
+- Zero-width space (`U+200B`) and zero-width no-break space (`U+FEFF`).
+
+The zero-width non-joiner (`U+200C`) and zero-width joiner (`U+200D`)
+are allowed in backticked identifiers. See [§2.1](#21-file-encoding) for the
+treatment of an initial UTF-8 byte order mark and [§13.11](#1311-security-considerations)
+for guidance on reviewing string literals.
+
+#### When names are the same
+
+A simple identifier uses its text as the name. For an identifier in backticks, leave out the opening and closing backticks and replace each allowed escape with the character it stands for.
+
+Parsers MUST compare the resulting names character by character, using exactly the Unicode code points in each name. Parsers MUST NOT apply Unicode normalization to names. Case and spaces matter. For example, `name` and `` `name` `` are the same name. `Name` and `` ` name` `` are each different from `name`.
+
+In the backticked name `` `Säkerhet` ``, `ä` can be written as one code point (`U+00E4`)
+or as `a` followed by a combining diaeresis (`U+0061 U+0308`). These spellings
+produce distinct names.
 
 ### 3.5. Document Terminator
 A YINI document MAY include a terminator line in lenient mode and MUST include one in strict mode. A file MUST NOT contain more than one terminator.
@@ -706,7 +732,7 @@ YINI represents configuration and structured data through a series of _**members
 ### 4.1. Key Naming Rules
 A **key** is an identifier used to reference a specific value in a member (a `key = "value"` pair) within a YINI file.
 
-- Keys MUST be valid identifiers — either a **simple form** or a **backticked identifier** (a backticked string). (See Section 3.4: Identifiers.)
+- Keys MUST be valid [identifiers](#34-identifiers). See [how to compare names](#when-names-are-the-same).
 - Keys MUST be **unique** within the same section and nesting level. 
 - Assignment separator rules are defined in Section 4.3.
   
@@ -1639,11 +1665,11 @@ In strict mode, this is invalid because `5432` is not a string literal (it's a n
 
 ## 7. Number Literals
 ### 7.1. Numbers
-YINI supports both integer and floating-point literals. Numbers may be signed and written in decimal notation.
+YINI supports integer and floating-point literals.
 
-A leading `+` or `-` sign MUST immediately precede the number, without whitespace or comments between them. Signs within exponents follow the same adjacency rule.
+In both modes, number literals MAY have a leading `+` or `-`. This applies to every integer form and alias in [§7.4](#74-number-formats). The sign MUST come immediately before the base prefix, if present, or before the first digit or decimal point otherwise. Whitespace and comments MUST NOT intervene. Signs within exponents follow the same adjacency rule.
 
-- **Integers:** A sequence of digits, optionally prefixed with + or -.
+- **Integers:** Decimal integers use a sequence of decimal digits after any leading sign.
 
 A decimal integer part MUST NOT contain unnecessary leading zeros. The literal
 `0` is valid, but `00`, `01`, and `007` are invalid. This rule also applies
@@ -1674,11 +1700,12 @@ least one decimal digit.
 The following rules define the numeric value of each literal. They apply in
 both lenient and strict mode.
 
-- **Integers:** Decimal literals without a decimal point or exponent, and all
-  supported non-decimal integer literals, MUST be interpreted exactly within
-  the signed 64-bit range: **-9223372036854775808 through 9223372036854775807**
-  (-2^63 through 2^63 - 1). Integers outside this range MUST produce an error
-  diagnostic. Integer `-0` has the same numeric value as `0`.
+- **Integers:** Integer literals in every supported base MUST be interpreted
+  exactly. The range check applies to the mathematical value including any
+  leading sign. The signed 64-bit range is **-9223372036854775808 through
+  9223372036854775807** (-2^63 through 2^63 - 1). Integers outside this range
+  MUST produce an error diagnostic. Integer `-0` has the same numeric value as
+  `0`.
 - **Floating-point values:** Decimal literals containing a decimal point or
   exponent MUST be converted to IEEE 754 binary64 (double precision), using
   **round-to-nearest, ties-to-even**. This selects the nearest representable
@@ -1812,7 +1839,16 @@ Hexadecimal values also allow **alternative notations** for convenience and read
 
 All integer forms below MUST follow the signed 64-bit range in [Section 7.1](#71-numbers), in both parsing modes. A base prefix does not change the numeric type or range.
 
-For example, `0x7FFFFFFFFFFFFFFF` is valid. `0x8000000000000000` and `0xFFFFFFFFFFFFFFFF` exceed the maximum and MUST produce an error diagnostic.
+Signed examples include `-0xFF`, `+0b1`, `-hex:FF`, and `-0z1X`. The following range examples apply in both modes.
+
+| Hexadecimal literal | Result |
+|---------------------|--------|
+| `-0x8000000000000001` | Error. Below the minimum. |
+| `-0x8000000000000000` | `-9223372036854775808` (minimum) |
+| `-0x7FFFFFFFFFFFFFFF` | `-9223372036854775807` |
+| `0x7FFFFFFFFFFFFFFF` | `9223372036854775807` (maximum) |
+| `0x8000000000000000` | Error. Above the maximum. |
+| `0xFFFFFFFFFFFFFFFF` | Error. Above the maximum. |
 
 | Number Format (case-insensitive) | Alternative Format | Description | Base | Notes |
 |----------|--|---|---|---|
@@ -1971,7 +2007,7 @@ The following structural rules apply to inline objects:
 - See [Trailing commas in lists and inline objects](#trailing-commas-in-lists-and-inline-objects) for mode-specific handling.
 - Whitespace is ignored except inside quoted strings and backticked identifiers.
 - Where §3.3 allows a line comment, it may begin after a complete token, even without preceding whitespace. A comment marker MUST NOT split a token.
-- Object member keys MUST be unique within the same inline object.
+- Object member keys MUST be unique within the same inline object. Use [§3.4](#when-names-are-the-same) to compare the names.
   * In lenient mode, the first object member definition wins: the first member MUST be kept, later duplicate object members MUST be ignored, and the implementation MUST report the duplicate as a warning diagnostic.
   * In strict mode, any duplicate object member key MUST result in an error.
   * Implementations MUST NOT silently overwrite an earlier object member with a later one.
@@ -2235,11 +2271,21 @@ Note: In lenient mode, top-level members outside any section may be accepted. In
 - Section headers MUST begin with a valid marker (`^`, `§`, `>`, or `<`).
 - In repeated/basic section headers, whitespace between the marker and the section name is optional.
 - In numeric shorthand section headers, at least one space or tab is required after the number before the section name.
-- Keys are case-sensitive. Spaces, quotes, and other special characters are allowed only in backticked identifiers.
+- Use [§3.4](#when-names-are-the-same) to compare names when checking for duplicate keys, duplicate sections, or a member and a child section with the same name.
 - **Duplicate keys** within the **same section and nesting level** are not allowed.
   1. In lenient mode, the first definition wins: the first key definition MUST be kept, later duplicate key definitions MUST be ignored, and the implementation MUST report the duplicate as a warning diagnostic.
   2. In strict mode, any duplicate key MUST result in an error.
   3. In neither mode may an implementation silently overwrite an earlier key with a later one. This rule reflects an intentionally conservative approach. It avoids surprising behavior in large files and prevents accidental overrides later in the document.
+
+  In this example, both keys have the same name. Lenient mode keeps the first value, `1`, and reports a warning. Strict mode rejects the document.
+
+  ```yini
+  ^ Example
+  name = 1
+  `name` = 2
+  /END
+  ```
+
 - **Duplicate sections** with the same name under the **same parent section or document root** are not allowed.
   A duplicate section MUST produce an error diagnostic in both lenient and strict
   mode and make the document invalid. Implementations MUST NOT merge, overwrite,
@@ -2257,11 +2303,13 @@ Note: In lenient mode, top-level members outside any section may be accepted. In
   This rule ensures that every well-formed YINI container can be represented
   as an object without losing information.
 
-  Thus this becomes invalid:
-  ```
+  This example is invalid in both modes. The member and the child section both use the name `x`.
+
+  ```yini
   ^ A
   x = 1
-  ^^ x // Error: conflicts with member `x` in section `A`.
+  ^^ `x`
+  /END
   ```
 - Lines that do not match any syntactic role (member, comment, section, terminator) are considered malformed.
 - See [§3.5](#35-document-terminator) for the document terminator requirements.
@@ -2441,7 +2489,7 @@ Implementations MUST NOT place orphan members under an implicit `base`, `root`, 
 
 A host-language API MAY expose an additional wrapper object if required by that API. Such a wrapper is not part of the YINI data model and MUST NOT change the conceptual document structure or YINI-to-JSON conversion.
 
-An orphan member and an explicitly defined top-level section MUST NOT have the same name. Such a collision MUST result in an error.
+An orphan member and an explicitly defined top-level section MUST NOT have the same name. See [§3.4](#when-names-are-the-same) for how to compare names and [§12.2.1](#1221-structural-requirements) for the error rule.
 
 #### 13.1.2. Top-Level Section Mounting
 Explicitly defined top-level sections are mounted directly onto the parsed result. Their hierarchy MUST still be respected: descending into deeper nesting may not skip intermediate levels.
@@ -2464,9 +2512,7 @@ Otherwise, an error MUST be reported.
 - Parsers MUST also treat `EOF` as terminating an otherwise complete final logical line. A trailing line-ending sequence is not required in either lenient or strict mode.
 - Spaces and tabs surrounding a key or section-name token are insignificant
   and MUST be ignored.
-- Content inside a backticked identifier MUST NOT be trimmed or otherwise
-  modified. Leading and trailing spaces inside the backticks are part of the
-  identifier.
+- See [§3.4](#when-names-are-the-same) for spaces inside backticks and how they affect the name.
 - Full-line and inline comments may follow key-value members or appear on separate lines.
 - Whitespace is permitted within lists, including across lines.
 
@@ -2599,6 +2645,17 @@ names or recovery nodes. They MUST still report the required error diagnostics
 and mark the document as invalid. Any partial result MUST be clearly identified
 as a recovery result. See Section 14.1.2, "Graceful Degradation".
 
+### 13.11. Security Considerations
+
+Editors, linters, and other source review tools SHOULD highlight or warn about
+literal occurrences of the [formatting characters prohibited in names](#formatting-characters-in-names)
+when they appear in string literals. These code points are valid in string values.
+Writing an escape such as `E"\u200B"` makes the character visible in the source.
+
+Review tools MAY flag distinct names in the same container if normalizing them
+to Unicode Normalization Form C (NFC) would make them equal. For name comparison,
+follow [§3.4](#when-names-are-the-same).
+
 ## 14. Compatibility and Versioning
 This section covers YINI's compatibility and interoperability principles.
 
@@ -2687,13 +2744,13 @@ Comments, disabled lines, the `@yini` marker, and the document terminator are me
 Not every JSON document maps directly or cleanly to YINI:
 
 - A top-level JSON array cannot directly become a complete YINI document unless it is wrapped in a member or section.
-- JSON object keys may be any string, including empty strings or strings containing characters that require backticked identifiers in YINI.
+- JSON object keys may be any string. An exact conversion requires every key to satisfy YINI's [identifier rules](#34-identifiers). Some keys, including the empty string, need backticks.
 - Some JSON structures may require a chosen mapping strategy when converted to YINI, especially when deciding whether nested JSON objects should become inline objects or nested sections.
 
 Therefore, JSON-to-YINI conversion can preserve the same data model when a suitable mapping strategy is used, but it is not always a purely mechanical one-to-one syntax conversion.
 
 #### Converting YINI to JSON
-- **Keys / Identifiers:** YINI identifiers become JSON object member names. When serialized as JSON, all keys are written as JSON strings.
+- **Keys and section names** become JSON object keys. Write the [name read from the identifier](#when-names-are-the-same) as a JSON string. For example, a key written as `name` or `` `name` `` becomes `"name"` in JSON.
 - **Value types (String, Number, Boolean, Null, List):** Direct mapping is possible between YINI and JSON native types.
 - **Lists (Arrays):** Lists `[]` map 1-to-1.
 - **Sections:** YINI sections correspond to nested objects `{}` in JSON.
@@ -3032,6 +3089,11 @@ Notes:
 - **Changed:** Both modes now allow trailing ASCII spaces and tabs after either Block String delimiter.
 - **Changed:** A Block String can be followed on its closing line by a concatenation operator or a comma allowed by the surrounding list or inline object.
 - **Changed:** Both modes accept `//` and `#` line comments directly after the closing quotes of a Block String.
+- **Changed:** Both modes now reject the [listed formatting characters](#formatting-characters-in-names)
+  in keys and section names. Existing files containing them in names are invalid.
+  Name comparison uses decoded code points without Unicode normalization.
+  [§13.11](#1311-security-considerations) recommends highlighting literal
+  occurrences of these characters in string source.
 - **Added:** Lenient root-level and section-level assignments accept `:` as an alternative to canonical `=`. Strict section members require `=`. See Section 4.3.
 - **Added:** Case-insensitive `None` as an alias for `null`. The canonical spelling remains `null`.
 - **Clarified:** The `hex:` number prefix applies in value positions. In a permitted member position, `hex:10` assigns decimal `10` to the key `hex`.
@@ -3040,7 +3102,7 @@ Notes:
 - **Clarified:** [§3.1](#31-general-syntax-rules) distinguishes horizontal whitespace from line endings and refers to [§3.2](#32-whitespace-and-indentation) for the detailed rules.
 - **Clarified:** [§6.4](#64-block-strings) explicitly rules out a closing bracket or brace as the first character after a Block String's closing quotes and any spaces or tabs on the same line.
 - **Clarified:** [§6.3](#63-triple-quoted-strings) defines which three quotes close a Raw or Escaped Triple-Quoted String and illustrates a run of four quotes.
-
+- **Clarified:** [§7.1](#71-numbers) applies the signed 64-bit range check to the value including its sign in every integer base. [§7.4](#74-number-formats) gives signed hexadecimal boundary examples.
 
 #### v1.0.0 RC 7
 - **Deprecated:** The Classic String name and `C`/`c` prefixes. Use Escaped String and `E`/`e` for new documents; `C`/`c` remain valid with identical behavior in both parsing modes, including Triple-Quoted strings.

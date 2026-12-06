@@ -1,0 +1,13 @@
+/*
+  Rules checked: NFC and NFD spellings are distinct names. U+200C and U+200D
+  are allowed in names. A string can contain literal or escaped U+200B.
+*/
+
+^ Settings
+`Säkerhet` = 1
+`Säkerhet` = 2
+`join‌er` = 3
+`join‍er` = 4
+literal = "a​b"
+escaped = E"a\u200Bb"
+/END
