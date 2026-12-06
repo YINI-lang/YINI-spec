@@ -2368,6 +2368,11 @@ Validate the document terminator using the mode, placement, and end-of-file rule
 
 Non-strict mode (lenient mode) is the default mode of operation. Parsers SHOULD operate in this mode by default unless explicitly configured to use strict mode.
 
+Except for documents declaring `@yini strict` (see [§2.4.1](#241-optional-mode-declaration)),
+every document valid in strict mode MUST also be valid in lenient mode. Both modes
+MUST produce the same [abstract YINI data model](#131-top-level-sections-and-document-root)
+for such a document. Diagnostics MAY differ.
+
 Some YINI parsers may support multiple **validation modes**:
 
 #### Lenient Mode
@@ -3103,6 +3108,9 @@ Notes:
 - **Clarified:** [§6.4](#64-block-strings) explicitly rules out a closing bracket or brace as the first character after a Block String's closing quotes and any spaces or tabs on the same line.
 - **Clarified:** [§6.3](#63-triple-quoted-strings) defines which three quotes close a Raw or Escaped Triple-Quoted String and illustrates a run of four quotes.
 - **Clarified:** [§7.1](#71-numbers) applies the signed 64-bit range check to the value including its sign in every integer base. [§7.4](#74-number-formats) gives signed hexadecimal boundary examples.
+- **Clarified:** [§12.3](#123-lenient-vs-strict-modes) states that documents valid
+  in strict mode are also valid in lenient mode and produce the same abstract
+  data model, except when they declare `@yini strict`.
 
 #### v1.0.0 RC 7
 - **Deprecated:** The Classic String name and `C`/`c` prefixes. Use Escaped String and `E`/`e` for new documents; `C`/`c` remain valid with identical behavior in both parsing modes, including Triple-Quoted strings.
