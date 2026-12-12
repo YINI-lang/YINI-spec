@@ -970,6 +970,9 @@ Rules for separator underscores:
 
 These rules do not restrict underscores in section names. A section name MAY begin with `_`, even without whitespace after the marker sequence. That underscore is part of the name.
 
+For readability, a space or tab is recommended before an unquoted section name
+that starts with `_`. Both `^_^ _a` and `^_^_a` name a section `_a` at depth 2.
+
 For example:
 ```yini
 ^_name          // Depth 1, name "_name".
@@ -3103,6 +3106,8 @@ Notes:
 - **Added:** Case-insensitive `None` as an alias for `null`. The canonical spelling remains `null`.
 - **Clarified:** The `hex:` number prefix applies in value positions. In a permitted member position, `hex:10` assigns decimal `10` to the key `hex`.
 - **Clarified:** Empty sections have neither members nor subsections. They are valid in both modes, but implementations SHOULD warn. See Section 5.
+- **Clarified:** [§5.3.1](#531-section-marker-separators) recommends a space or
+  tab before an unquoted section name that starts with `_`.
 - **Clarified:** [§12.1](#121-reserved-syntax) distinguishes the `@yini` marker and `/END` terminator from directive names reserved for future use.
 - **Clarified:** [§3.1](#31-general-syntax-rules) distinguishes horizontal whitespace from line endings and refers to [§3.2](#32-whitespace-and-indentation) for the detailed rules.
 - **Clarified:** [§6.4](#64-block-strings) explicitly rules out a closing bracket or brace as the first character after a Block String's closing quotes and any spaces or tabs on the same line.
