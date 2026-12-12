@@ -27,6 +27,8 @@ Leading numeric signs are separate tokens. Host validation must reject whitespac
 or comments between a sign and its number, and include the sign when validating
 the numeric value or normalizing its source spelling. Numeric concatenation
 operands remain invalid in strict mode even when grammar recognition succeeds.
+In lenient mode, the parser must also check that a space, tab, or line break
+outside a comment separates the concatenation operator from a numeric sign.
 Block Strings accept `b` or `B`, or `block` in any capitalization, such as `BLOCK`,
 `Block`, or `bLoCk`. All spellings have the same behavior and preserve the case of
 the content. The former `command` prefix is invalid in both modes. The Block String

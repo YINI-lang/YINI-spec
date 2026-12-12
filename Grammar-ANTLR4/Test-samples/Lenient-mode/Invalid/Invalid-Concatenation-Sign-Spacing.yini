@@ -1,0 +1,15 @@
+/*
+  Primary failure: syntactic.
+  Rule: a space, tab, or line break outside a comment must separate the
+  concatenation operator from a leading numeric sign. The implementing parser
+  must check this even when the grammar recognizes the expression.
+*/
+
+^ Labels
+positive = "a"++42
+negative = "a"+-42
+comment_only = "a"+/* note */+42
+multiline_comment_only = "a"+/* note
+*/-42
+
+/END

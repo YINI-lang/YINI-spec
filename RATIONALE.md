@@ -563,7 +563,12 @@ YINI does not execute or otherwise interpret the content. The application decide
 
 The `+` operator joins strings without adding arithmetic or a general expression language. Requiring the first operand to be a string rules out expressions such as `1 + 2 + "3"`, which could otherwise suggest either addition or concatenation. Strict mode requires every operand to be a string for an explicit, simple contract. Lenient mode permits later scalar operands for convenience, but needs conversion rules as a result. 
 
-Optional spacing keeps compact expressions valid without making spaces change their meaning. A numeric operand can still have an explicit sign: in `"a"++42`, the first `+` joins the operands and the second marks the number as positive. Spaces remain recommended because `"a" + +42` is easier to read.
+When a concatenation operator touches a number's sign, the two symbols can look
+like one operator. A space makes it easy to see where the signed number starts.
+In lenient mode, `"a" + +42` and `"a" + -42` are valid, while `"a"++42` and
+`"a"+-42` are syntax errors. A line break after the operator also separates it
+from the sign. See
+[§6.6 in the specification](./YINI-Specification.md#66-string-concatenation).
 
 For example, this lenient-mode expression:
 

@@ -1516,13 +1516,20 @@ greeting = "Hi, hello there"
 
 #### Concatenation Operands
 
-Implementations MUST NOT evaluate `+` between operands as numeric addition. For readability, whitespace around `+` is recommended, but not required.
+Implementations MUST NOT evaluate `+` between operands as numeric addition. For readability, spaces around the concatenation operator are recommended.
 
-Between concatenation operands, `+` MUST be interpreted as the operator, even without surrounding whitespace. A numeric operand MAY have its own leading `+` or `-` sign. Thus, `"a"+42` joins `"a"` and `42`, while `"a"++42` joins `"a"` and `+42`.
+Between concatenation operands, `+` MUST be interpreted as the operator. A numeric operand MAY have its own leading `+` or `-` sign.
 
 **In strict mode**, all concatenation operands MUST be string literals. This includes Raw/R-prefixed strings, Escaped/E-prefixed strings (including deprecated `C`/`c` aliases), ordinary Triple-Quoted Strings, and Block Strings.
 
 **In lenient mode**, a concatenation expression MUST begin with a string literal. Additional operands MAY be string literals, number literals, boolean literals, or null literals. Non-string scalar operands MUST be converted to strings as defined in [§6.7](#67-scalar-conversion-in-lenient-concatenation) before concatenation.
+
+When a number in a concatenation starts with `+` or `-`, there MUST be a space,
+tab, or line break between the concatenation operator and the sign. Only
+whitespace outside comments counts. The sign MUST still touch the number as
+described in [§7.1](#71-numbers). Implementations MUST report a syntax error
+during parsing if the required whitespace is missing. Elsewhere, spaces and
+tabs around the concatenation operator are optional.
 
 Lists and inline objects MUST NOT be operands in concatenation expressions.
 
@@ -1552,11 +1559,12 @@ str3 = "a" + +42
 str4 = "a"+42
 // "a42"
 
-str5 = "a"++42
-// "a42"
-
-str6 = "a"+-42
+str5 = "a" + -42
 // "a-42"
+
+str6 = "a" +
+       +42
+// "a42"
 ```
 
 **Invalid in both modes:**
@@ -1564,6 +1572,8 @@ str6 = "a"+-42
 invalid1 = 1 + 2 + 3          // Invalid: YINI does not define numeric addition.
 invalid2 = 8080 + " is port"  // Invalid: concatenation must begin with a string literal.
 invalid3 = 1 + 2 + "3"        // Invalid: concatenation must begin with a string literal.
+invalid4 = "a"++42            // Invalid: missing whitespace before the numeric sign.
+invalid5 = "a"+-42            // Invalid: missing whitespace before the numeric sign.
 ```
 
 **Rationale:** Requiring concatenation to begin with a string literal avoids ambiguity between numeric-looking expressions and string concatenation. For example, `1 + 2 + "3"` could otherwise be misread as either `"123"` or `"33"`. YINI rejects such expressions instead, because `+` is not a numeric addition operator.
@@ -2591,6 +2601,7 @@ Implementations SHOULD report invalid concatenation with diagnostics that identi
 - Concatenation expression does not begin with a string literal.
 - List or inline object used as a concatenation operand.
 - Line break before the + operator.
+- Missing whitespace between the concatenation operator and the numeric sign.
 
 ### 13.8. String Literal Types
 **Note:** If text is not quoted, it MUST NOT be interpreted as a string literal.
@@ -3089,6 +3100,9 @@ Notes:
 
 #### v1.0.0-RC.7x/RC.8-WIP
 
+- **Changed:** [§6.6](#66-string-concatenation) requires whitespace between the
+  concatenation operator and a number's leading sign. Write `"a" + +42` or
+  `"a" + -42` in place of `"a"++42` or `"a"+-42`.
 - **Changed:** A comma in a bracketed list may now begin a line in either mode. Empty elements are errors, and only lenient mode permits a comma after the last element. See [§10.1](#101-bracketed-lists-).
 - **Changed:** In Escaped Strings, `\o` consumes the entire following ASCII digit run and `\0` rejects a following ASCII digit. See §6.2.1.
 - **Changed:** Missing assignment values now produce an error in both modes, including comment-only values such as `color = #FF9900`. Existing lenient files must supply the intended value explicitly. See Section 8.2.
@@ -3218,6 +3232,9 @@ misplaced `#!` MUST NOT override its required treatment as a comment in lenient
 mode.
 
 The grammar recognizes leading numeric signs as separate tokens. The implementing parser or validator MUST check that each sign immediately precedes its number without intervening whitespace or comments.
+When parsing concatenation, implementations MUST also check the source text
+between the operator and a leading numeric sign for the whitespace required by
+[§6.6](#66-string-concatenation).
 
 ### 16.6. Common Mistakes and Pitfalls
 Below are some common mistakes and misunderstandings when writing YINI files, especially for users familiar with other formats such as YAML, JSON, or classic INI. This table clarifies syntax edge cases and helps avoid subtle bugs.

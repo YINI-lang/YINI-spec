@@ -1,13 +1,12 @@
 /*
   Primary failure: semantic.
-  Rule: strict-mode concatenation requires string operands, including when
-  the operator and numeric sign are adjacent. Grammar recognition succeeds;
-  the host validator must reject these numeric operands.
+  Rule: strict-mode concatenation requires string operands. The host validator
+  must reject numeric operands even when the grammar recognizes them.
 */
 
 ^ Strings
 unsigned = "a"+42
-positive = "a"++42
-negative = "a"+-42
+positive = "a" + +42
+negative = "a" + -42
 
 /END
