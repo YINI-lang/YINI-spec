@@ -3078,16 +3078,16 @@ _YINI would not exist in its current form without the many insights, challenges,
 For more details, see section D.2, _“Acknowledgments & Special Thanks”_, in the [Rationale](./RATIONALE.md) document.
 
 ### 16.3. Author(s)
-This specification is created and maintained by Marko K. Seppänen.
+This specification was created and is maintained by Marko K. Seppänen.
 
 #### Creator
-First authored in **2024 in Gothenburg, Sweden,** by **Marko K. Seppänen** (Sweden via Finland).
+The specification was first authored in 2024 in Gothenburg, Sweden, by **Marko K. Seppänen** (Sweden via Finland).
 
-Mr. Seppänen has been programming since the **mid-1980s**, starting with **BASIC (and various BASIC dialects), C, and Assembler**, before later working with **Java** as well as both mainstream and functional languages — from **C#** to **Haskell** and **Erlang**.
+Mr. Seppänen has been programming since the mid-1980s, starting with BASIC (and various BASIC dialects), C, and assembly language. He later worked with a range of programming languages, including Java, C#, Haskell, and Erlang.
 
-He studied **Computer Science & Technology** and pursued a **Master's in Software Development** with a focus on **Programming Languages at Chalmers University of Technology** (Gothenburg, Sweden).
+He holds a Master's degree in Software Engineering and Technology, with a focus on Programming Languages, from Chalmers University of Technology (Gothenburg, Sweden).
 
-Professionally, he has **decades of experience in software development and engineering**, particularly in **TypeScript, JavaScript, Python, and PHP**, focusing on **full-stack web development, tooling, and both user- and developer-focused systems**.
+He has decades of programming experience and over nine years of professional experience in software development and engineering, primarily through consulting work. His professional expertise includes TypeScript, JavaScript, Python, and PHP, with a focus on full-stack web development, developer tooling, and both user- and developer-focused systems.
 
 ### 16.4. Spec Changes
 Recent changes and updates **to this YINI specification**.

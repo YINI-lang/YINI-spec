@@ -24,7 +24,13 @@ This repository includes a YINI grammar defined using ANTLR 4, which closely fol
 Feedback, bug reports, suggestions, and code contributions are welcome! Head over to **[Docs/Contributing](https://github.com/YINI-lang/YINI-spec/blob/develop/Docs/Contributing.md)**
 
 ## Author 🤓
-Mr. Seppänen has been programming since the mid-80s, starting with languages like BASIC, C, Java, and Assembler. He studied Computer Science and Master's in Software Development with a focus on Programming Languages, at Chalmers University of Technology (Gothenburg, Sweden). Professionally, he has many years of experience in software development, especially with TypeScript, JavaScript, PHP, and full-stack web development.
+Marko K. Seppänen has been programming since the mid-1980s, starting with BASIC, C, and assembly language, and later exploring a wide range of programming languages and paradigms.
+
+He holds a Master's degree in Software Engineering and Technology, with a focus on Programming Languages, from Chalmers University of Technology (Gothenburg, Sweden).
+
+He has over nine years of professional software development experience, primarily in consulting, having worked with companies such as Volvo Technology, Scale AI, and Plejd, as well as companies in the SaaS, FinTech, and CleanTech sectors.
+
+His professional expertise includes full-stack development, software engineering, and developer tooling, particularly using TypeScript, JavaScript, Python, and PHP. He is the creator and maintainer of YINI.
 
 ## Trivia
 ### The Name

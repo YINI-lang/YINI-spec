@@ -483,6 +483,16 @@ See [Acknowledgments in the Rationale](./RATIONALE.md#acknowledgments) for the c
 
 ---
 
+## Creator & Maintainer
+
+YINI was created by Marko K. Seppänen in Gothenburg,
+Sweden, in 2024.
+
+For more information about YINI and its creator,
+see [About YINI](https://yini-lang.org/?utm_source=github&utm_campaign=yini_spec&utm_content=readme_creator&utm_medium=referral).
+
+---
+
 ## License
 
 This project is licensed under the Apache License 2.0 — see the [LICENSE](./LICENSE) file for details.
