@@ -1,5 +1,13 @@
 # YINI Specification ≡  
 
+<img
+  src="./Assets/yola-lying.svg"
+  alt="Yola, the YINI Arctic fox mascot"
+  title="Yola, the YINI Arctic fox mascot"
+  align="right"
+  width="180"
+/>
+
 **YINI is a text-based configuration format with clear section nesting and predictable parsing. It has a formal specification and grammar.**
 
 > Inspired by INI, YINI groups related settings into sections and supports strings, numbers, booleans, lists, and objects. Use it for configuration files, application settings, and other structured data.
