@@ -1,11 +1,11 @@
 # YINI Specification ≡  
 
 <img
-  src="./Assets/yola-lying.svg"
-  alt="Yola, the YINI Arctic fox mascot"
-  title="Yola, the YINI Arctic fox mascot"
-  align="right"
-  width="180"
+    src="./Assets/yola-lying.svg"
+    alt="Yola, the YINI Arctic fox mascot"
+    title="Yola, the YINI Arctic fox mascot"
+    align="right"
+    width="35%"
 />
 
 **YINI is a text-based configuration format with clear section nesting and predictable parsing. It has a formal specification and grammar.**
