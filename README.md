@@ -1,7 +1,7 @@
 # YINI Specification ≡  
 
 <img
-    src="./Assets/yola-lying.svg"
+    src="./Assets/yini-yola-lying-down.svg"
     alt="Yola, the YINI Arctic fox mascot"
     title="Yola, the YINI Arctic fox mascot"
     align="right"
