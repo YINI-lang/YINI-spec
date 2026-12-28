@@ -1360,7 +1360,7 @@ In both modes, the parser MUST ignore any ASCII spaces (`U+0020`) and tabs (`U+0
 
 - `//` or `#` starts a line comment. The parser ignores the rest of the line. The comment adds nothing to the string value.
 - `+` joins the Block String to the next operand under the concatenation rules in [§6.6](#66-string-concatenation).
-- `,` may follow a Block String wherever a list or inline object permits a comma. A comma after the last item is valid only in lenient mode.
+- `,` may follow a Block String wherever a list or inline object permits a comma, including a [trailing comma](#trailing-commas-in-lists-and-inline-objects) in either mode.
 
 Any other character in that position is an error. This includes a closing bracket (`]`) or brace (`}`) as the first character after the closing quotes and any spaces or tabs on the same line. For example, `""" /* note */` is invalid. After a valid `+` or `,`, the usual comment rules apply, including `/* ... */` comments that span lines. Inside the block, comment markers are literal text. On content lines, trailing spaces and tabs are part of the value after the indentation rules below are applied.
 
@@ -1944,11 +1944,11 @@ items = [1, , 2]        // Error in both modes: Missing list item.
 
 An explicit empty string (`""` or `''`), list (`[]`), or object (`{}`) is a value and is valid in both modes.
 
-The following examples illustrate the [rule for trailing commas](#trailing-commas-in-lists-and-inline-objects).
+Both modes accept these [trailing commas](#trailing-commas-in-lists-and-inline-objects).
 
 ```yini
-items = [1, 2, ]        // Lenient mode: [1, 2]. Strict mode: Error.
-object = { value: 1, }  // Lenient mode: { value: 1 }. Strict mode: Error.
+items = [1, 2, ]        // The list contains 1 and 2.
+object = { value: 1, }  // The object contains one member, value: 1.
 ```
 
 ## 9. Object Literals
@@ -2017,7 +2017,7 @@ The following structural rules apply to inline objects:
 - Object members are separated by commas.
 - Leading commas are not allowed.
 - Empty member slots are [missing-value errors](#82-null-literal).
-- See [Trailing commas in lists and inline objects](#trailing-commas-in-lists-and-inline-objects) for mode-specific handling.
+- A [trailing comma](#trailing-commas-in-lists-and-inline-objects) is optional in both modes.
 - Whitespace is ignored except inside quoted strings and backticked identifiers.
 - Where §3.3 allows a line comment, it may begin after a complete token, even without preceding whitespace. A comment marker MUST NOT split a token.
 - Object member keys MUST be unique within the same inline object. Use [§3.4](#when-names-are-the-same) to compare the names.
@@ -2039,7 +2039,7 @@ obj1_b = {
 // ✅ Valid in both lenient and strict mode.
 obj2 = { }
 
-// ✅ Lenient mode only: trailing comma is ignored.
+// ✅ Valid in both modes. The trailing comma is ignored.
 obj3_a = { a: 1, b: 2, }
 obj3_b = {
     a: 1,
@@ -2157,14 +2157,14 @@ list2 = [100, 200, 300]
 list3 = []  // An empty list.
 ```
 
-See [Trailing commas in lists and inline objects](#trailing-commas-in-lists-and-inline-objects) for mode-specific handling.
+A [trailing comma](#trailing-commas-in-lists-and-inline-objects) is optional in both modes.
 
 ```yini
 // A list with THREE items.
 list1 = [
   "a",
   "b",
-  "c",  // Trailing comma here is ignored (parse error in strict mode).
+  "c",  // The trailing comma is ignored.
 ]
 
 // A list with THREE items.
@@ -2415,25 +2415,18 @@ Implementations SHOULD clearly document the validation mode in use and describe 
 
 Example:
 ```yini
-; Lenient mode examples:
-list_bracketed1 = [1, 2, ]      // ✅ → [1, 2]
-object1 = { a: 1, b: 2, }       // ✅ → {a: 1, b: 2} (trailing comma dropped)
-object2 = { a = 1, b = 2 }      // ✅ Lenient only; formatter should normalize to { a: 1, b: 2 }
-object3 = { a: 1, b = 2 }       // ⚠️ Discouraged mixing; formatter should normalize to `:`
+; These collection values are valid in both modes.
+items = [1, 2, ]               // The parsed list is [1, 2].
+object1 = { a: 1, b: 2, }      // The parsed object has two members.
 
-
-; Strict mode examples:
-list_bracketed2 = [1, 2, ]      // ❌ Error: stray trailing comma
-object4 = { a: 1, b: 2, }       // ❌ Error: stray trailing comma
-object5 = { a = 1, b = 2 }      // ❌ Error: `=` not allowed inside inline objects in strict mode
-
-list_bracketed3 = [1, 2]        // ✅ OK
-object6 = { a: 1, b: 2 }        // ✅ OK
+; These inline object values are valid only in lenient mode.
+object2 = { a = 1, b = 2 }     // A formatter should use `:` for both members.
+object3 = { a: 1, b = 2 }      // Mixing separators is discouraged.
 ```
 
 #### Trailing commas in lists and inline objects
 
-In lenient mode, a single trailing comma after the final list element or inline object member MAY appear before the closing bracket or brace and MUST be ignored. The resulting collection contains the same elements or members as it would without that comma. In strict mode, a trailing comma MUST produce an error. See [§8.2](#82-null-literal) for missing values and empty collection slots.
+In both modes, a single trailing comma MAY appear after the final element of a bracketed list or the final member of an inline object, before the closing `]` or `}`. The parser MUST ignore the trailing comma. The collection has the same elements or members as it would without that comma. See [§8.2](#82-null-literal) for missing values and empty collection slots.
 
 #### 12.3.1. Table: Lenient vs. Strict Mode
 | Feature                 | Lenient Mode (Default) | Strict Mode | Notes |
@@ -2448,7 +2441,7 @@ In lenient mode, a single trailing comma after the final list element or inline 
 | `:` for root-level or section-level assignments | ✅ | ❌ | [§4.3](#43-type-rules) |
 | `=` inside inline objects | ✅ | ❌ | [§9.2](#92-object-member-separators) |
 | Mixed `:` and `=` inside same inline object | ⚠️ Valid but discouraged | ❌ | [§9.2](#92-object-member-separators) |
-| Trailing comma after the final list element or inline object member | Ignored | Error | [Trailing commas](#trailing-commas-in-lists-and-inline-objects) |
+| Trailing comma after the final list element or inline object member | Allowed and ignored | Allowed and ignored | [Trailing commas](#trailing-commas-in-lists-and-inline-objects) |
 | Missing value | ❌ Error | ❌ Error | [§8.2](#82-null-literal) |
 | Empty value before comma | ❌ Error | ❌ Error | Examples include `key = ,`, `[1, , 2]`, and `{ a: , b: 2 }`. See [§8.2](#82-null-literal). |
 | Invalid escape sequences | ❌ Error | ❌ Error | Both modes MUST report an error. Continuing to collect diagnostics does not make the document valid. |
@@ -2584,7 +2577,7 @@ The syntax for a list is:
   items = ["a", "b", "c"]
   ```
 
-See [§10.1](#101-bracketed-lists-) for list syntax and [Trailing commas in lists and inline objects](#trailing-commas-in-lists-and-inline-objects) for mode-specific handling.
+See [§10.1](#101-bracketed-lists-) for list syntax and [Trailing commas in lists and inline objects](#trailing-commas-in-lists-and-inline-objects) for the optional final comma.
 
 The following invalid example illustrates the [same-logical-line rule](#43-type-rules) for opening brackets.
   ```yini
@@ -3103,7 +3096,8 @@ Notes:
 - **Changed:** [§6.6](#66-string-concatenation) requires whitespace between the
   concatenation operator and a number's leading sign. Write `"a" + +42` or
   `"a" + -42` in place of `"a"++42` or `"a"+-42`.
-- **Changed:** A comma in a bracketed list may now begin a line in either mode. Empty elements are errors, and only lenient mode permits a comma after the last element. See [§10.1](#101-bracketed-lists-).
+- **Changed:** Strict mode now allows one optional trailing comma in bracketed lists and inline objects, just like lenient mode. The trailing comma adds no element or member. See [Trailing commas](#trailing-commas-in-lists-and-inline-objects).
+- **Changed:** A comma in a bracketed list may now begin a line in either mode. Empty elements are errors. See [§10.1](#101-bracketed-lists-).
 - **Changed:** In Escaped Strings, `\o` consumes the entire following ASCII digit run and `\0` rejects a following ASCII digit. See §6.2.1.
 - **Changed:** Missing assignment values now produce an error in both modes, including comment-only values such as `color = #FF9900`. Existing lenient files must supply the intended value explicitly. See Section 8.2.
 - **Changed:** Renamed Command Strings to Block Strings and replaced the `command` prefix with case-insensitive `block` and `b` prefixes. The `command` prefix is no longer supported in either parsing mode.
@@ -3240,7 +3234,7 @@ between the operator and a leading numeric sign for the whitespace required by
 Below are some common mistakes and misunderstandings when writing YINI files, especially for users familiar with other formats such as YAML, JSON, or classic INI. This table clarifies syntax edge cases and helps avoid subtle bugs.
 
 #### Trailing commas in list and objects
-See [Trailing commas in lists and inline objects](#trailing-commas-in-lists-and-inline-objects) for mode requirements.
+Both modes allow one [trailing comma](#trailing-commas-in-lists-and-inline-objects) after the last list element or inline object member.
 
 ✅ YINI Syntax Cheatsheet – Common Confusions
 | **Element**       | **Correct Syntax**              | **Common Mistake**              | **Clarification** |
@@ -3248,7 +3242,7 @@ See [Trailing commas in lists and inline objects](#trailing-commas-in-lists-and-
 | Root/section member | `name = "John"` | Using `name: "John"` in strict mode | [Assignment separators](#43-type-rules) |
 | List assignment | `items = ["a", "b", "c"]` | `items: "a", "b", "c"` or bare `items:` | See [list syntax](#101-bracketed-lists-) and [value placement](#43-type-rules). |
 | Inline List | `items = ["a", "b", "c"]` | `items =` followed by newline and `[` on next line | The line break leaves `items` without a value. See [§4.3](#43-type-rules) and [§8.2](#82-null-literal). |
-| Trailing comma (inline) | `list = ["a", "b", "c",]` (lenient only) | Expecting a fourth item with value `null` | The lenient result is `["a", "b", "c"]`. See [Trailing commas](#trailing-commas-in-lists-and-inline-objects). |
+| Trailing comma (inline) | `list = ["a", "b", "c",]` | Expecting a fourth item with value `null` | Both modes produce `["a", "b", "c"]`. See [Trailing commas](#trailing-commas-in-lists-and-inline-objects). |
 | Comments | `# Comment`, `#Comment`, or `// Comment` | Assuming `#Comment` is not a comment | Outside string literals and backticked identifiers, `#` always begins a comment. No whitespace is required. |
 | Hex values | `color = 0xFF0033` or `color = hex:FF0033` | `color = #FF0033` | `#FF0033` is a comment, leaving `color` without a value. See [§8.2](#82-null-literal). |
 | Disable line       | `--key = "something"`           | Treated like a comment          | Entire line is ignored, including valid config syntax. |

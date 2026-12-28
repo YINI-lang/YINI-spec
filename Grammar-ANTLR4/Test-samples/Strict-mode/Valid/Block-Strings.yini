@@ -59,6 +59,10 @@ items = [b"""
 object = {first: b"""
   red
 """, second: "blue"}
+messages = [b"""
+  Hello
+""", // The trailing comma follows the Block String on its closing line.
+]
 quoted = '"""Docstring"""'
 
 // Prefix spellings remain valid identifiers when not introducing a string.

@@ -1,0 +1,12 @@
+// Rule: One trailing comma after the last list element or object member is valid in both modes.
+^ Collections
+items = [1, 2,]
+object = { a: 1, }
+
+nested = [
+    {
+        items: [3,], // The comma after this member is followed by a comment.
+    },
+]
+
+/END

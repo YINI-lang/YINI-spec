@@ -1,5 +1,6 @@
-# Primary failure: semantic strict-mode trailing comma; the declaration does not select lenient mode.
+# Primary failure: semantic strict-mode error for `=` inside an inline object.
+# The lenient declaration triggers a warning and strict validation continues.
 @yini lenient
 ^ Config
-value = [1,]
+value = { a = 1 }
 /END

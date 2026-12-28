@@ -224,7 +224,7 @@ A mode declaration records the document's expected validation mode:
 
 **Declared lenient, parsed strictly:** A configuration written for lenient parsing may also satisfy every strict requirement. The application can validate that file strictly without requiring the author to change its declaration first. A warning makes the difference visible without rejecting otherwise valid input. Every strict validation requirement still applies.
 
-A file authored for lenient mode may contain trailing commas or `=` separators inside inline objects. Strict mode rejects these constructs. Presenting the mode-mismatch warning before any resulting content errors helps users understand their common cause, instead of confronting them with several apparently unrelated failures. The warning explains the situation; it does not suppress strict validation errors.
+A file written for lenient mode may use `=` inside inline objects, which is an error in strict mode. Showing the mode-mismatch warning before the content errors helps users understand why that syntax was rejected.
 
 This is useful for production configuration, CI validation, generated files, and shared project files where validation intent should be visible. The declaration remains optional so ordinary hand-edited files can stay lightweight and let the surrounding parser configuration decide.
 
@@ -682,7 +682,7 @@ The case-insensitive `None` alias offers a familiar spelling, especially for Pyt
 
 Inline objects express a small nested group as a value without opening a new section. Requiring member separators and unique names keeps that group representable as a map.
 
-**Similar behavior:** TypeScript and Python also allow a trailing comma after the last object or dictionary entry without creating another entry. YINI permits this only in lenient mode. See the [YINI trailing-comma rule](./YINI-Specification.md#trailing-commas-in-lists-and-inline-objects), [ECMAScript object initializers](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-object-initializer), and [Python dictionary displays](https://docs.python.org/3/reference/expressions.html#dictionary-displays).
+Both YINI modes allow a trailing comma after the last inline object member. TypeScript and Python allow the same form for objects and dictionaries. In each case, the comma adds no entry. See the [YINI trailing-comma rule](./YINI-Specification.md#trailing-commas-in-lists-and-inline-objects), [ECMAScript object initializers](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-object-initializer), and [Python dictionary displays](https://docs.python.org/3/reference/expressions.html#dictionary-displays).
 
 ### 9.2. Object Member Separators
 
@@ -697,13 +697,15 @@ The canonical `:` follows familiar map syntax and marks entries within an object
 
 Brackets show exactly where a list begins and ends, including when it spans lines or contains nested values. A comma between two elements still separates the same values when it starts the next line.
 
-An earlier drafts, when empty/missing values was threated as `null` in leanient mode, showed `[1, 2, ]` producing `[1, 2, null]` in lenient mode. Under that convention, the rule against starting a list line with a comma could help readers avoid mistaking a separator for an extra `null` element.
+Earlier drafts showed `[1, 2, ]` producing `[1, 2, null]` because missing values defaulted to `null` in lenient mode. Under that convention, the rule against starting a list line with a comma could help readers avoid mistaking a separator for an extra `null` element.
 
 Earlier drafts experimented with a colon-based list shorthand. Although it saved some punctuation, it added no expressive capability beyond bracketed lists and introduced another grammar path, more edge cases, and a second mental model for the same data.
 
-Keeping lists delimited by `[ ... ]` gives authors one recognizable list representation and keeps both the specification and parser implementations smaller and easier to maintain. The lenient assignment `items: [1, 2]` uses the same bracketed value. Allowing a trailing comma in lenient mode helps hand editing. Strict mode keeps the list form more uniform. See the [trailing-comma rule in the specification](./YINI-Specification.md#trailing-commas-in-lists-and-inline-objects).
+Keeping lists delimited by `[ ... ]` gives authors one recognizable list representation and keeps both the specification and parser implementations smaller and easier to maintain. The lenient assignment `items: [1, 2]` uses the same bracketed value.
 
-**Similar behavior:** TypeScript and Python also allow a trailing comma after the last array or list element without creating another element. YINI permits this only in lenient mode. See [ECMAScript array initializers](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-array-initializer) and [Python list displays](https://docs.python.org/3/reference/expressions.html#list-displays).
+Once YINI made missing values an error, it was easier to allow a trailing comma in both modes. With a comma after each entry, you can copy and paste lines in multiline lists and inline objects without adjusting the punctuation. See the [trailing-comma rule in the specification](./YINI-Specification.md#trailing-commas-in-lists-and-inline-objects).
+
+**Similar behavior:** TypeScript and Python also allow a trailing comma after the last array or list element without creating another element. See [ECMAScript array initializers](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-array-initializer) and [Python list displays](https://docs.python.org/3/reference/expressions.html#list-displays).
 
 ## [11. Reserved and Future Constructs](./YINI-Specification.md#11-reserved-and-future-constructs)
 
@@ -804,7 +806,7 @@ Limiting escapes to explicitly marked Classic strings preserves the literal mean
 
 ### 12.3. Lenient vs. Strict Modes
 
-Lenient mode accommodates hand editing by allowing conveniences such as trailing commas. Strict mode requires a visible root section and terminator for stronger validation. See the specification's [mode comparison](./YINI-Specification.md#1231-table-lenient-vs-strict-mode).
+Both modes allow trailing commas in lists and inline objects. Strict mode requires a visible root section and terminator for stronger validation. See the specification's [mode comparison](./YINI-Specification.md#1231-table-lenient-vs-strict-mode).
 
 Two modes add rules that authors and implementers must track, but avoid forcing every small hand-edited file to carry the strict-mode structure.
 
