@@ -349,6 +349,7 @@ SQL comments, from being removed from a multiline value.
 ### 4.1. Key Naming Rules
 
 Requiring the same identifier forms for keys and section names avoids separate naming systems. A unique key within its container gives each name one value.
+See the [duplicate-key rationale in §12.2.1](#1221-structural-requirements).
 
 ### 4.2. Value Types (Simple, Compound, Special)
 
@@ -358,7 +359,7 @@ Native date, time, date-time, and other specialized types are desirable, but the
 
 ### 4.3. Type Rules
 
-Using `=` for root-level and section-level assignments and `:` inside objects gives each context a recognizable spelling. When editing by hand, authors may confuse the two. Lenient mode accepts either separator in both contexts so that this mistake does not stop the file from loading. The tradeoff is two spellings for the same data and a weaker visual distinction in lenient files. Documentation and examples teach the canonical forms, formatters prefer them, and strict mode requires them.
+The familiar INI-style form `key = value` is canonical for root-level and section-level assignments. Inside objects, `:` gives object members a recognizable spelling of their own. When editing by hand, authors may confuse the two. Lenient mode accepts either separator in both contexts so that this mistake does not stop the file from loading. The tradeoff is two spellings for the same data and a weaker visual distinction in lenient files. Documentation and examples teach the canonical forms, formatters prefer them, and strict mode requires them.
 
 Accepting both lenient spellings, including mixtures, keeps acceptance predictable across implementations. See the specification's [assignment separators](./YINI-Specification.md#43-type-rules) and [object member separators](./YINI-Specification.md#92-object-member-separators).
 
@@ -399,7 +400,15 @@ The history of `#` as a possible section marker is separate from its former use 
 
 ### 5.3. Nested Sections
 
-Repeated markers expose depth in the header itself. Requiring each deeper level to follow its parent avoids creating an unspecified intermediate section. Returning to an established shallower depth remains straightforward.
+Repeated markers show depth in the header itself, much like `#` and `##` in Markdown headings.
+
+```yini
+^ App
+  ^^ Network
+    port = 8080
+```
+
+`Network` stays under `App` if an editor changes the indentation of either header. The two carets show its depth without repeating the parent path. Requiring each deeper level to follow its parent avoids creating an unspecified intermediate section. Returning to an established shallower depth remains straightforward.
 
 TODO: Explain the chosen maximum depth of 255.
 
@@ -436,13 +445,15 @@ The trade-off is that an author must choose a different string form when the val
 
 **Similar behavior:** Rust and C# raw string literals also leave backslashes uninterpreted, although their delimiters and other rules differ from YINI's. See the [Rust Reference](https://doc.rust-lang.org/reference/tokens.html#raw-string-literals) and [C# language specification](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/lexical-structure#6456-string-literals).
 
-### 6.2. Classic Strings (C-Strings)
+<a id="62-classic-strings-c-strings"></a>
+
+### 6.2. Escaped Strings (E-Strings)
 
 <a id="b262-classic-strings"></a>
 
-An explicit `C` or `E` prefix opts into escape processing when an author wants to write a newline, tab, quote, or other character as an escape. Making this behavior the default would shorten some escaped values but make ordinary backslashes surprising. Requiring the prefix gives the author control at the cost of another string form to learn. The Escaped String name and `E`/`e` prefixes are preferred; the Classic String name and `C`/`c` prefixes remain supported but are deprecated.
+The `E` or `e` prefix opts into escape processing when an author wants to write a newline, tab, quote, or other character as an escape. Requiring a prefix keeps ordinary backslashes literal by default and gives the author control at the cost of another string form to learn. *Classic String* is the deprecated name for this form, and the deprecated `C` and `c` prefixes have the same behavior as `E` and `e`.
 
---TODO: explain why C was chosen (Classic and the C language), and why E is also supported.--
+YINI originally called this form a *Classic String*. The `C` and `c` prefixes stood for *Classic* and paid homage to the C language, whose string escape sequences inspired the design. YINI later introduced the name *Escaped String* and the `E` and `e` prefixes. The main reason for the rename was to give this string type a name that tells readers it interprets escape sequences.
 
 #### 6.2.1. Escape Sequences
 
@@ -455,9 +466,9 @@ The short spelling `\0` is convenient for NUL. Someone familiar with C might rea
 
 The familiar `\xhh` spelling can suggest a raw byte, but YINI strings contain Unicode text rather than byte arrays. It therefore denotes Unicode code point U+00hh. For example, `\xFF` produces U+00FF, not an uninterpreted byte with value `0xFF`. This matches the resulting character for the corresponding two-digit escape in Python 3 and JavaScript. These choices retain familiar escape forms while giving each one a defined text-based interpretation.
 
-Classic strings also recognize `` \` `` as a literal backtick. This gives the character one explicit escaped spelling in escape-aware text and matches the spelling used inside backticked identifiers.
+Escaped Strings also recognize `` \` `` as a literal backtick. This gives the character one explicit escaped spelling in escape-aware text and matches the spelling used inside backticked identifiers.
 
-TODO: Confirm the authorial motivation for retaining `` \` `` in Classic strings even though a backtick is not a Classic-string delimiter, and explain any other individual escape whose purpose is not already conventional.
+TODO: Confirm why Escaped Strings recognize `` \` `` in addition to the escapes for their quote delimiters, and explain any other individual escape whose purpose needs clarification.
 
 **Similar behavior:** TypeScript and Python string literals also use exactly two hexadecimal digits for `\xhh` and produce the character U+00hh. See [ECMAScript string literals](https://tc39.es/ecma262/multipage/ecmascript-language-lexical-grammar.html#sec-literals-string-literals) and [Python escape sequences](https://docs.python.org/3/reference/lexical_analysis.html#escape-sequences).
 
@@ -611,7 +622,7 @@ source-spelling normalization under §6.7.
 
 ### 7.2. Digit Separators
 
-Underscores let authors group digits for readability without changing the numeric value. Limiting their positions keeps the number boundary clear.
+Underscores let authors group digits for readability. For example, a rate limit written as `1_000_000` has the same value as `1000000` and is easier to scan. Limiting underscore placement keeps the number boundary clear.
 
 **Similar behavior:** Python and C# also use underscores to group digits without changing their value. Both permit a separator immediately after some base prefixes, although their complete placement rules differ from YINI's. See [Python numeric literals](https://docs.python.org/3/reference/lexical_analysis.html#integer-literals) and [C# integer literals](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/integral-numeric-types#integer-literals).
 
@@ -799,16 +810,18 @@ See [§3.5](#35-document-terminator).
 
 #### 12.2.6. Escaping and String Literals
 
-Limiting escapes to explicitly marked Classic strings preserves the literal meaning of Raw strings. See §§6.1–6.2.
+Using an explicit prefix to enable escape processing keeps backslashes literal in Raw Strings. See [§6.1, Raw Strings](#61-raw-strings-r-strings) and [§6.2, Escaped Strings](#62-escaped-strings-e-strings).
 
 #### 12.2.7. Shortest Valid YINI Documents in Strict Mode
 -
 
 ### 12.3. Lenient vs. Strict Modes
 
-Both modes allow trailing commas in lists and inline objects. Strict mode requires a visible root section and terminator for stronger validation. See the specification's [mode comparison](./YINI-Specification.md#1231-table-lenient-vs-strict-mode).
+Lenient mode is the default. It keeps hand-edited files lightweight by allowing settings at the document root and making the [document terminator (`/END`)](#35-document-terminator) optional.
 
-Two modes add rules that authors and implementers must track, but avoid forcing every small hand-edited file to carry the strict-mode structure.
+Strict mode requires [exactly one explicit top-level section](#1313-strict-mode) and `/END`. These checks help catch incomplete files in CI and production. Supporting both modes adds rules for authors and implementers to track.
+
+The opening [`@yini` marker](#24-yini-marker-yini) is optional in either mode, and both modes allow trailing commas in lists and inline objects. See the specification's [mode comparison](./YINI-Specification.md#1231-table-lenient-vs-strict-mode).
 
 --TODO: Explain the reason for each mode difference not already addressed in its syntax section.--
 
