@@ -453,7 +453,7 @@ The trade-off is that an author must choose a different string form when the val
 
 The `E` or `e` prefix opts into escape processing when an author wants to write a newline, tab, quote, or other character as an escape. Requiring a prefix keeps ordinary backslashes literal by default and gives the author control at the cost of another string form to learn. *Classic String* is the deprecated name for this form, and the deprecated `C` and `c` prefixes have the same behavior as `E` and `e`.
 
-YINI originally called this form a *Classic String*. The `C` and `c` prefixes stood for *Classic* and paid homage to the C language, whose string escape sequences inspired the design. YINI later introduced the name *Escaped String* and the `E` and `e` prefixes. The main reason for the rename was to give this string type a name that tells readers it interprets escape sequences.
+YINI originally called this form a *Classic String*. The `C` and `c` prefixes stood for *Classic* and paid homage to the C language, whose string escape sequences inspired the design. YINI later introduced the name *Escaped String* and the `E` and `e` prefixes. The main reason for the rename was, **clarity over guessing**, to give this string type a name that tells readers it interprets escape sequences.
 
 #### 6.2.1. Escape Sequences
 
