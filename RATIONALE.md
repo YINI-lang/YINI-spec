@@ -703,7 +703,7 @@ Earlier drafts experimented with a colon-based list shorthand. Although it saved
 
 Keeping lists delimited by `[ ... ]` gives authors one recognizable list representation and keeps both the specification and parser implementations smaller and easier to maintain. The lenient assignment `items: [1, 2]` uses the same bracketed value.
 
-Once YINI made missing values an error, it was easier to allow a trailing comma in both modes. With a comma after each entry, you can copy and paste lines in multiline lists and inline objects without adjusting the punctuation. See the [trailing-comma rule in the specification](./YINI-Specification.md#trailing-commas-in-lists-and-inline-objects).
+Once YINI made missing values an error, it was easier to allow a trailing comma in both modes. For example, `[1, 2,]` has two elements. In `[1,,2]`, an element is missing between the commas, so both modes report an error. With a comma after each entry, you can copy, paste, or reorder lines in multiline lists and inline objects without adjusting the punctuation. See the [trailing-comma rule in the specification](./YINI-Specification.md#trailing-commas-in-lists-and-inline-objects).
 
 **Similar behavior:** TypeScript and Python also allow a trailing comma after the last array or list element without creating another element. See [ECMAScript array initializers](https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-array-initializer) and [Python list displays](https://docs.python.org/3/reference/expressions.html#list-displays).
 
