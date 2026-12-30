@@ -612,18 +612,25 @@ An _**identifier**_ can be written in one of the following forms:
   - A backtick-quoted identifier MAY be empty (<code>``</code>).
     This permits representing an identifier equivalent to the JSON empty key <code>""</code>.
     Although permitted, empty identifiers are discouraged because they reduce readability.
-  - Spaces inside a backticked identifier are significant and MUST be preserved.  
-  These are distinct:
-  ```yini
-  `name`
-  ` name`
-  `name `
-  ```
-- `` \` `` produces a backtick and `\\` produces a backslash *inside a backticked identifier*.
-  Example:
-  ```yini
-  `a\`b` = 1
-  ```
+  - Spaces inside a backticked identifier are significant and MUST be preserved.
+    These are distinct.
+
+    ```yini
+    `name`
+    ` name`
+    `name `
+    ```
+
+  - A backslash inside a backticked identifier can escape only a backtick or another
+    backslash. The sequence `` \` `` produces a literal backtick, and `\\` produces
+    a literal backslash. Any other use of a backslash inside a backticked identifier
+    MUST produce an error in both modes.
+
+    ```yini
+    `a\`b` = 1  // The key is a`b.
+    `a\\q` = 1  // The key is a\q.
+    `a\q` = 1   // Invalid in both modes.
+    ```
 
 Example:
 ```yini
@@ -1248,7 +1255,7 @@ text3 = e"hello\nworld"
 
 #### 6.2.1. Escape Sequences
 
-Escape sequences are supported only in Escaped Strings and their Triple-Quoted forms.
+Within string literals, only Escaped Strings and their Triple-Quoted forms interpret escape sequences.
 
 Unicode escape sequences MUST represent valid Unicode scalar values.  
 Surrogate code points in the range U+D800 to U+DFFF are invalid.  
@@ -2358,7 +2365,7 @@ Parsers MUST check the file's original line endings before normalizing string va
 Validate the document terminator using the mode, placement, and end-of-file rules in [§3.5](#35-document-terminator).
 
 #### 12.2.6. Escaping and String Literals
-- Escape sequences are **ONLY allowed** in Escaped strings and their Triple-Quoted forms, prefixed with `E`/`e` or the deprecated `C`/`c` aliases.
+- Within string literals, only Escaped Strings and their Triple-Quoted forms interpret escape sequences. These forms use `E`/`e` or the deprecated `C`/`c` aliases.
 - Triple-Quoted Strings MUST use `"""` for both opening and closing (`'''` is not supported).
 - Block Strings MUST use `b`, `B`, or `block` in any capitalization as the prefix immediately followed by `"""`, and satisfy the multiline delimiter and indentation rules in Section 6.4.
 
@@ -3112,6 +3119,9 @@ Notes:
   occurrences of these characters in string source.
 - **Added:** Lenient root-level and section-level assignments accept `:` as an alternative to canonical `=`. Strict section members require `=`. See Section 4.3.
 - **Added:** Case-insensitive `None` as an alias for `null`. The canonical spelling remains `null`.
+- **Clarified:** [§3.4](#34-identifiers) explicitly limits backticked identifier
+  escapes to a backtick or a backslash and requires an error for any other
+  backslash use in both modes.
 - **Clarified:** The `hex:` number prefix applies in value positions. In a permitted member position, `hex:10` assigns decimal `10` to the key `hex`.
 - **Clarified:** Empty sections have neither members nor subsections. They are valid in both modes, but implementations SHOULD warn. See Section 5.
 - **Clarified:** [§5.3.1](#531-section-marker-separators) recommends a space or

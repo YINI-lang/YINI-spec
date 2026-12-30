@@ -311,6 +311,18 @@ Whitespace around an identifier is for layout. Spaces inside backticks are part 
 
 Limiting escapes to the backtick and backslash keeps the end of a name easy to recognize. The reasons for restricting control characters in names are described in [§6](#6-string-literals).
 
+A future version could allow double-quoted identifiers such as `"my key"`.
+They would use the same quoting rules as raw double-quoted string values.
+Backslashes would be literal, even just before the closing quote. The name
+would still follow the identifier rules. This would give JSON users a familiar
+way to quote names with spaces. The spelling `"a\q"` would give the same text
+in a name or a value. [Raw string rules](./YINI-Specification.md#61-raw-strings-r-strings)
+
+A second quoting style would add a choice for authors and require updates to
+parsers and formatters. JSON keys that use escapes would need conversion to
+preserve their names, and a name containing a double quote would still need
+backticks.
+
 Bidirectional controls can change how a name is displayed. A zero-width space or zero-width no-break space can make two distinct names look the same. A fixed list gives every parser the same rule. The zero-width non-joiner and joiner remain available because some languages need them for correct spelling or shaping. [Formatting characters in names](./YINI-Specification.md#formatting-characters-in-names) · [Unicode guidance on joiners](https://www.unicode.org/reports/tr39/#Joining_Controls)
 
 **Similar behavior:** C11 identifiers use the same basic ASCII form, but C11 also permits universal character names and implementation-defined characters and applies language-specific keyword and reserved-identifier rules. Kotlin uses backticks for identifiers that need characters outside its ordinary identifier form, including spaces. YINI's allowed characters and escapes differ. See the [C11 committee draft, Section 6.4.2.1](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1570.pdf) and the [Kotlin language specification](https://kotlinlang.org/spec/syntax-and-grammar.html#identifiers).
