@@ -1,5 +1,5 @@
 /*
-  Primary failure: syntactic.
+  Primary failure: strict-mode validation.
   Rule: Strict section members must use =.
 */
 @yini strict

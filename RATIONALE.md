@@ -900,7 +900,15 @@ TODO: Add implementation-specific motivation beyond the lexical boundaries in §
 
 ### 13.10. Additional Implementation Guidance
 
-Position metadata and clear diagnostics help authors locate mistakes. TODO: Explain which recommendations are essential for interoperability and which are only developer-experience guidance.
+A line number helps the author find a mistake. For an invalid escape in a
+long string, a column can point directly to the backslash. A warning about an
+empty file has no source text to point to.
+[Diagnostic location guidance](./YINI-Specification.md#1310-additional-implementation-guidance)
+
+Stable diagnostic categories let editors and other tools recognize the same
+condition across parser updates, even if the message wording changes. A
+duplicate key can keep the same category while its severity depends on the
+active mode.
 
 ### 13.11. Security Considerations
 
@@ -1048,8 +1056,10 @@ Archiving earlier entries in [Specification change history](./Docs/SPEC-HISTORY.
 
 The maintained ANTLR4 grammar is stored separately in the repository's [`Grammar-ANTLR4/`](./Grammar-ANTLR4/) directory. Keeping the grammar in dedicated source files avoids duplicating a long implementation artifact in the prose specification and allows grammar tooling to consume it directly. The grammar accompanying YINI Specification 1.0.0-RC.7 is version 1.4.0-RC.1.
 
-**NOTE:**
-The grammar deliberately recognizes some invalid forms so an implementing parser can produce more useful diagnostics. Parsing-mode rules, duplicate-name handling, section nesting, and other semantic constraints remain defined by the specification and are enforced outside the grammar. The specification therefore remains the authority for conformance if the grammar and prose differ.
+Keeping validation separate lets the same grammar recognize syntax in both
+modes. The parser can then give a specific message when a recognized form
+violates a rule, such as a colon used for a section assignment in strict mode.
+The specification defines which forms are valid. [Formal grammar and validation](./YINI-Specification.md#165-formal-grammar)
 
 ### 16.6. Common Mistakes and Pitfalls
 

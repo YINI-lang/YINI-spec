@@ -6,6 +6,8 @@ specification repository.
 The [YINI Specification](../YINI-Specification.md) defines language behavior
 and takes precedence over this guide.
 
+---
+
 ## Component Versions
 
 The specification and ANTLR4 grammar have separate version numbers.
@@ -21,11 +23,13 @@ The specification package follows the specification version.
 A specification version and its corresponding grammar version do not
 necessarily have the same number.
 
+---
+
 ## Version Records
 
 | File | Contents |
 |------|----------|
-| [versions.json](../versions.json) | Current specification and grammar versions. |
+| [versions.json](../versions.json) | Latest released specification and grammar versions. |
 | [compatibility.json](./compatibility.json) | Historical specification-to-grammar version pairs. |
 | [README.md](../README.md#version-mapping-table) | Human-readable version mapping table. |
 
@@ -35,6 +39,8 @@ A version mapping identifies the grammar associated with a specification
 release. It does not establish parser conformance or compatibility with
 other specification versions.
 
+---
+
 ## Specification Version Numbers
 
 See [§14.2, Versioning Strategy](../YINI-Specification.md#142-versioning-strategy)
@@ -43,6 +49,8 @@ patch, and prerelease identifiers.
 
 Before the final 1.0.0 release, Beta and RC versions may still receive
 breaking adjustments.
+
+---
 
 ## Preparing a Release
 
@@ -56,6 +64,8 @@ When preparing a release:
    with the intended release.
 5. Follow the [Maintainer Guide](./Maintainer-Doc.md#release-process)
    for release preparation and publication.
+
+---
 
 ## Version Checks
 

@@ -53,9 +53,11 @@ General escaped-string fixtures use `E`/`e`. The `Classic-Aliases.yini` fixtures
 explicitly cover the deprecated `C`/`c` aliases for both single-line and
 triple-quoted forms in each parsing mode.
 
-The lenient `Assignment-Separators.yini` fixture targets the updated specification's
-`:` assignment alternative. The executable ANTLR grammar still requires `=`
-for root-level and section-level assignments and awaits a separate update.
-The strict `Invalid-Colon-Assignment.yini` fixture checks strict rejection.
+The grammar recognizes both assignment separators. The host validator enforces
+the mode rules. The lenient `Assignment-Separators.yini` fixture includes compact
+assignments to the key `hex` and hexadecimal literals in value positions. The
+host validates the entire numeric spelling and the adjacency of its tokens,
+including an explicit exponent sign or the `hex:` prefix. The strict
+`Invalid-Colon-Assignment.yini` fixture checks strict rejection.
 
 User-facing examples live in `../../Examples/`.

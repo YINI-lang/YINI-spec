@@ -74,7 +74,7 @@ stmt
   | disabled_line_stmt
   | SECTION_HEAD            // SectionHeader
   | invalid_section_stmt
-  | assignment              // key = value
+  | assignment              // Member assignment
   | meta_stmt               // Note: The implementing parser is responsible for enforcing YINI marker constraints.
   | bad_member              // BadMember
   ;
@@ -117,7 +117,7 @@ yini_directive
 // because then strict = true or lenient = false could stop parsing
 // as normal keys.
 yini_mode_declaration
-  : KEY // Host validation checks for "strict" or "lenient" case-insensitively.
+  : (KEY | HEX_NAME) // Host validation checks for "strict" or "lenient" case-insensitively.
   ;
 
 /*
@@ -147,8 +147,6 @@ line_end
  * Members / assignments
  * ------------------------------------------------------------------ */
 
-// Previous wording: Assignment is always: KEY = value/literal.
-/* Assignment is always: identifier = value/literal */
 assignment
   : member line_end
   ;
@@ -157,20 +155,21 @@ assignment
 // Preserve the token's original text: identifiers remain case-sensitive.
 identifier
   : KEY
+  | HEX_NAME
   | BOOLEAN_TRUE
   | BOOLEAN_FALSE
   | NULL
   ;
 
 /*
- * Previous wording: KEY, EQ, and the first value token MUST be on the same logical line.
- * @note The identifier, EQ, and the first value token MUST be on the same logical line.
+ * The identifier, separator, and first value token must be on the same logical line.
+ * The host rejects a colon separator in strict mode.
  * A concatenation expression may continue onto following lines only when
  * the previous line ends with PLUS.
  * The host must also check line endings inside skipped block comments.
  */
 member
-  : identifier EQ value // An explicit value is required in both modes.
+  : identifier (EQ | COLON) value // An explicit value is required in both modes.
   ;
 
 /* ------------------------------------------------------------------
@@ -323,7 +322,19 @@ multiline_trivia
 // The sign and number together form the literal used for numeric validation
 // and source-spelling normalization.
 number_literal
-  : (PLUS | MINUS)? NUMBER
+  : (PLUS | MINUS)? (NUMBER | positive_exponent_number | hex_prefixed_integer)
+  ;
+
+// Leading zeroes in the exponent can make its digits a KEY token.
+// The host checks adjacency and validates the exponent digits.
+positive_exponent_number
+  : DECIMAL_EXPONENT_HEAD PLUS (NUMBER | KEY)
+  ;
+
+// The lexer may split the hex digits across several tokens, for example 0 and A.
+// The host checks adjacency and validates the complete spelling against Section 7.4.
+hex_prefixed_integer
+  : HEX_NAME COLON (NUMBER | KEY | DECIMAL_EXPONENT_HEAD)+
   ;
 
 null_literal

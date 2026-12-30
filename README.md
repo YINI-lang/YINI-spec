@@ -35,7 +35,10 @@
 - [Example configuration](./config-example.yini) — a commented application configuration to copy and adapt.
 - [YINI Examples](./Examples/README.md) — lenient and strict examples, with selected expected JSON outputs.
 
-If the specification and grammar disagree, follow the specification. A parser must also check the specification's validation rules; matching the grammar alone is not enough.
+The grammar recognizes YINI syntax. The implementing parser or validator checks
+additional rules, including parsing-mode restrictions and duplicate names. If the
+grammar and specification disagree, follow the specification.
+[Grammar and validation details](./YINI-Specification.md#165-formal-grammar)
 
 ---
 

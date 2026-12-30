@@ -312,7 +312,10 @@ A YINI file consists of an explicit document structure based on sections, member
 ### 2.1. File Encoding
 YINI documents MUST be encoded in UTF-8. Files in other encodings, such as UTF-16 or Latin-1, are outside this specification and may not be portable.
 
-- **BOM Policy:** The canonical encoding is UTF-8 without a byte order mark (BOM). A UTF-8 BOM (`0xEF 0xBB 0xBF`) SHOULD NOT be used. Implementations MAY accept and ignore an initial UTF-8 BOM for compatibility.
+- **BOM Policy:** The canonical encoding is UTF-8 without a byte order mark (BOM).
+  A UTF-8 BOM (`0xEF 0xBB 0xBF`) SHOULD NOT be used. Implementations MAY accept and
+  ignore an initial UTF-8 BOM for compatibility. A conforming implementation can
+  reject a BOM-prefixed file in either mode, so use BOM-free UTF-8 for portable files.
 
 - **Character Set:** YINI documents use Unicode. Authors SHOULD avoid non-printable characters except where the syntax permits them. The [literal control character table](#literal-control-characters) defines which controls may appear in string content and backticked identifiers.
 
@@ -2636,7 +2639,17 @@ Implementations are encouraged to provide the following features to improve pars
 
 - Support both **lenient** and **strict** parsing modes.
 
-- Attach **position metadata**, such as line and column numbers, to tokens, parsed values, and diagnostics.
+- When an error or warning points to a specific place in the source, the
+  diagnostic SHOULD include the line number and, where practical, the column
+  number. Implementations are also encouraged to retain **position metadata**
+  for tokens and parsed values.
+
+- Implementations SHOULD expose stable, machine-readable **diagnostic categories**
+  for recurring conditions such as duplicate keys, missing values, invalid escapes,
+  and mode mismatches. Keep the category separate from severity. For example, a
+  duplicate key has the same category when it produces a warning in lenient mode
+  and when it produces an error in strict mode. The choice of identifiers, API
+  representation, and message wording is implementation-defined.
 
 - Normalize scalar values to platform-agnostic canonical representations before exposing parsed output. For example:
   * **Booleans** SHOULD be represented as the logical values `true` and `false`.
@@ -3122,6 +3135,13 @@ Notes:
 - **Clarified:** [§3.4](#34-identifiers) explicitly limits backticked identifier
   escapes to a backtick or a backslash and requires an error for any other
   backslash use in both modes.
+- **Clarified:** [§2.1](#21-file-encoding) explains that acceptance of an initial
+  UTF-8 BOM is optional in either mode.
+- **Added:** [§13.10](#1310-additional-implementation-guidance) recommends stable
+  diagnostic categories for recurring conditions. Errors and warnings tied to a
+  source location should include the line number and, where practical, the column.
+- **Clarified:** [§16.5](#165-formal-grammar) distinguishes grammar recognition
+  from the implementing parser's validation duties.
 - **Clarified:** The `hex:` number prefix applies in value positions. In a permitted member position, `hex:10` assigns decimal `10` to the key `hex`.
 - **Clarified:** Empty sections have neither members nor subsections. They are valid in both modes, but implementations SHOULD warn. See Section 5.
 - **Clarified:** [§5.3.1](#531-section-marker-separators) recommends a space or
@@ -3206,10 +3226,12 @@ specification repository and release package:
 - [YINI lexer grammar](./Grammar-ANTLR4/YiniLexer.g4)
 - [YINI parser grammar](./Grammar-ANTLR4/YiniParser.g4)
 
-The grammar defines YINI's principal lexical and syntactic structure. Some
-validation requirements—such as parsing-mode rules, duplicate-name handling,
-section nesting, and other semantic constraints—are enforced outside the
-grammar and are defined by this specification.
+The supplied lexer and parser grammars recognize tokens and syntax. The
+implementing parser or validator applies the remaining requirements, including
+mode restrictions, duplicate-name handling, section nesting, and checks that
+use the original source text. For example, the grammar recognizes both
+assignment separators. The implementing parser rejects `:` in a strict-mode
+section assignment and accepts it inside an inline object.
 
 The grammar accompanying YINI Specification 1.0.0-RC.7 is version
 1.4.0-RC.1.
@@ -3236,9 +3258,16 @@ misplaced `#!` MUST NOT override its required treatment as a comment in lenient
 mode.
 
 The grammar recognizes leading numeric signs as separate tokens. The implementing parser or validator MUST check that each sign immediately precedes its number without intervening whitespace or comments.
+The grammar may also split a numeric literal into multiple tokens around the
+`hex:` prefix or an explicit exponent sign. The implementing parser or validator
+MUST validate the entire spelling and check that all parts are adjacent.
 When parsing concatenation, implementations MUST also check the source text
 between the operator and a leading numeric sign for the whitespace required by
 [§6.6](#66-string-concatenation).
+
+Use the [shared YINI test suite](https://github.com/YINI-lang/yini-test-suite) to
+check parser behavior in both modes. See the [versioning guide](./Docs/versioning.md)
+for the component revisions used in verification.
 
 ### 16.6. Common Mistakes and Pitfalls
 Below are some common mistakes and misunderstandings when writing YINI files, especially for users familiar with other formats such as YAML, JSON, or classic INI. This table clarifies syntax edge cases and helps avoid subtle bugs.

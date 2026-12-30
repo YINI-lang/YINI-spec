@@ -34,7 +34,6 @@ lexer grammar YiniLexer;
 fragment EBD: ('0' | '1') ('0' | '1') ('0' | '1');
 fragment HSPACE: [ \t];
 fragment DIGIT: [0-9];
-fragment SIGN: ('+' | '-');
 
 fragment IDENT_SIMPLE_START: [a-zA-Z_];
 fragment IDENT_SIMPLE_CHAR : [a-zA-Z0-9_];
@@ -96,8 +95,13 @@ fragment FRACTION
   : '.' DEC_DIGITS
   ;
 
+fragment DECIMAL_MANTISSA
+  : INTEGER FRACTION?
+  | FRACTION
+  ;
+
 fragment EXPONENT
-  : [eE] SIGN? DEC_DIGITS
+  : [eE] '-'? DEC_DIGITS
   ;
 
 fragment BIN_INTEGER
@@ -115,7 +119,6 @@ fragment DUO_INTEGER
 
 fragment HEX_INTEGER
   : '0' [xX] HEX_DIGITS            // 0xFFAA00
-  | [hH] [eE] [xX] ':' HEX_DIGITS  // hex:ffaa00, HEX:FFAA00
   ;
 
 // NOTE: This lexer rule is intentionally relaxed to allow `.` as well.
@@ -364,12 +367,13 @@ fragment BLOCK_LINE_BREAK
   : '\r' '\n'? | '\n'
   ;
 
-// NOTE: This NUMBER rule must come before KEY, IDENT, etc.
-// Leading signs are separate tokens so '+' can also separate concatenation operands.
-// Exponent signs remain part of the NUMBER token.
+// Keep '+' separate. After hex:1e it may be a concatenation operator,
+// while after a decimal mantissa and exponent marker it may start an exponent.
+DECIMAL_EXPONENT_HEAD: DECIMAL_MANTISSA [eE];
+
+// Keep numeric tokens before KEY and IDENT_INVALID.
 NUMBER
-  : INTEGER FRACTION? EXPONENT?
-  | FRACTION EXPONENT?
+  : DECIMAL_MANTISSA EXPONENT?
   | BIN_INTEGER | OCT_INTEGER | DUO_INTEGER | HEX_INTEGER
   ;
 
@@ -478,6 +482,9 @@ INLINE_COMMENT
 /* ------------------------------------------------------------------
  * Identifiers / invalid / catch-all
  * ------------------------------------------------------------------ */
+
+// Keep the name and colon separate so the parser can distinguish members from numbers.
+HEX_NAME: [hH] [eE] [xX];
 
 // KEY: IDENT;
 KEY
